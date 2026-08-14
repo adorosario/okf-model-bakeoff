@@ -71,3 +71,10 @@ data/notes/
 # --- public repo additions ---
 # Candidate source downloads staged by prep_replacement_docs.py
 data/candidates/
+
+# Run outputs are ignored WHILE a sweep executes, so that every scorecard records
+# git_dirty=false against the commit that produced it. The scorecards themselves
+# are then force-added afterwards (`git add -f bench/runs/*/scorecard.json`) as
+# committed evidence. Without this, arm 1's output dirties the tree for arms 2-14
+# and no run in the sweep can ever claim clean provenance.
+bench/runs/
