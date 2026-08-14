@@ -1,0 +1,27 @@
+doc_id: blog_rag_vs_finetuning
+difficulty: easy
+description: Engineering blog post arguing fine-tune for behavior, retrieve for knowledge.
+expected_document_type: blog_post
+expected_domain: engineering
+expected_freshness_horizon: evergreen
+expected_publication_date: '2026-03-15'
+expected_language: en
+expected_audience: developer
+expected_intent: persuade
+must_include_topics:
+- RAG
+- fine-tuning
+must_include_keywords:
+- RAG
+- fine-tuning
+- retrieval
+- knowledge
+- behavior
+must_cover_points:
+- The post recommends RAG for knowledge and fine-tuning for behavior.
+- It mentions latency cost of retrieval (180-240ms) and that this is small relative
+  to generation.
+- It warns against fine-tuning on knowledge because of staleness.
+- It emphasizes the importance of document-level metadata for queryable KBs.
+must_not_contain:
+- This blog endorses Pinecone

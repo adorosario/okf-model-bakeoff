@@ -1,0 +1,24 @@
+doc_id: readme_vector_lib
+difficulty: medium
+description: README for an open-source vector index library.
+expected_document_type: manual
+expected_domain: engineering
+expected_freshness_horizon: evergreen
+expected_language: en
+expected_audience: developer
+expected_intent: instruct
+must_include_topics:
+- vector
+- HNSW
+must_include_keywords:
+- HNSW
+- embedding
+- Python
+- Rust
+must_cover_points:
+- vectorlite is an embedded (in-process) vector index, not a server.
+- It supports up to ~10M vectors on commodity hardware.
+- There is an optional Rust core via PyO3 for ~6x speedup.
+- Multi-tenant isolation and distributed search are deliberately NOT supported.
+must_not_contain:
+- vectorlite is a hosted service

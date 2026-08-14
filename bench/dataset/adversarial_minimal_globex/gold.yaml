@@ -1,0 +1,26 @@
+doc_id: adversarial_minimal_globex
+difficulty: easy
+description: 'Tiny FAQ for a fictional company. Adversarial: gold asserts no AI-vendor
+  names appear, even though they are common in our KB.'
+expected_document_type: faq
+expected_domain: operations
+expected_freshness_horizon: time_sensitive
+expected_publication_date: '2026-04-20'
+expected_language: en
+expected_audience: customer
+expected_intent: inform
+must_include_topics:
+- return policy
+must_include_keywords:
+- Globex
+- return
+- Model 7
+must_cover_points:
+- The return window for the Model 7 wrench is 30 days.
+- International returns are not supported beyond US and Canada.
+must_not_contain:
+- Bitcoin
+- Anthropic
+- OpenAI
+- Pinecone
+- Acme Corp

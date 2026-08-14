@@ -1,0 +1,19 @@
+doc_id: support_ticket_003_webhook_secret
+difficulty: easy
+description: 'Support ticket: webhook stops delivering after secret rotation; resolved
+  via deploy-new-secret-to-receiver.'
+expected_document_type: support_ticket
+expected_domain: customer_support
+expected_publication_date: '2026-04-19'
+must_include_topics:
+- webhook
+must_include_keywords:
+- HMAC
+- secret
+- rotation
+must_cover_points:
+- Webhook deliveries failed after secret rotation.
+- 'Root cause: customer''s receiver still validated with the old secret.'
+- 'Resolution: customer deployed the new secret; queued events flushed.'
+must_not_contain:
+- we recommend deleting all webhooks

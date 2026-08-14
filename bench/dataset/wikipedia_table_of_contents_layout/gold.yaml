@@ -1,0 +1,24 @@
+doc_id: wikipedia_table_of_contents_layout
+difficulty: hard
+description: "Wikipedia M&A article. Long-form with many sub-sections, tables, footnotes\
+  \ \u2014 tests multi-section navigation + entity recognition."
+expected_document_type: other
+expected_domain: finance
+expected_freshness_horizon: evergreen
+expected_publication_date: null
+expected_language: en
+expected_audience: general_public
+expected_intent: inform
+must_include_topics:
+- mergers
+- acquisitions
+must_include_keywords:
+- merger
+- acquisition
+- due diligence
+must_cover_points:
+- Mergers and acquisitions (M&A) refers to consolidation of companies via various
+  financial transactions.
+- Due diligence is a core step in any M&A transaction.
+must_not_contain:
+- This page has been deleted

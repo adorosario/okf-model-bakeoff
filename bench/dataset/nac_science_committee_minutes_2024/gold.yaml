@@ -1,0 +1,30 @@
+doc_id: nac_science_committee_minutes_2024
+difficulty: medium
+description: NASA Advisory Council Science Committee meeting report, March 2024. Structured
+  minutes with attendee appendix, per-division briefings, and findings and recommendations.
+  Tests long structured notes with many sub-sections and heavy acronym density.
+expected_document_type: meeting_notes
+expected_domain: research
+expected_freshness_horizon: time_sensitive
+expected_publication_date: '2024-03-25'
+expected_language: en
+expected_audience: general_public
+expected_intent: record
+must_include_entities:
+- name: Ellen Williams
+  type: person
+- name: NASA
+  type: org
+must_include_topics:
+- budget
+must_include_keywords:
+- FY25
+- Science Mission Directorate
+must_cover_points:
+- Dr. Nicola Fox, Associate Administrator of the Science Mission Directorate, presented
+  the FY25 President's Budget Request.
+- The Heliophysics Division's Geospace Dynamics Constellation mission was canceled
+  due to outyear budget constraints.
+must_not_contain:
+- Dragonfly mission was canceled
+- the Committee voted to approve

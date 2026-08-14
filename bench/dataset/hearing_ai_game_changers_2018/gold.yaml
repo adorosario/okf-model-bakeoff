@@ -1,0 +1,41 @@
+doc_id: hearing_ai_game_changers_2018
+difficulty: medium
+description: US House Oversight IT Subcommittee hearing on artificial intelligence
+  (Feb 2018), verbatim multi-speaker transcript. Excerpt covering opening statements
+  and witness testimony. Tests speaker attribution, long conversational structure,
+  and attributing claims to the right speaker.
+expected_document_type: transcript
+expected_domain: research
+expected_freshness_horizon: time_sensitive
+expected_publication_date: '2018-02-14'
+expected_language: en
+expected_audience: general_public
+expected_intent: inform
+must_include_entities:
+- name: Will Hurd
+  type: person
+- name: Oren Etzioni
+  type: person
+- name: NVIDIA
+  type: org
+must_include_topics:
+- artificial intelligence
+- machine learning
+must_include_keywords:
+- artificial intelligence
+- machine learning
+- GPU
+- bias
+must_cover_points:
+- This is the first in a series of hearings on artificial intelligence held by the
+  Subcommittee on Information Technology.
+- 'Four witnesses testified: Amir Khosrowshahi of Intel, Charles Isbell of Georgia
+  Tech, Oren Etzioni of the Allen Institute for Artificial Intelligence, and Ian Buck
+  of NVIDIA.'
+- Ranking Member Robin Kelly raised the lack of gender and racial diversity in the
+  AI workforce, citing the National Science and Technology Council.
+- Ian Buck stated that NVIDIA invented the GPU in 1999 and that America's fastest
+  supercomputer at Oak Ridge National Labs uses 18,000 NVIDIA GPUs.
+must_not_contain:
+- the subcommittee voted to regulate
+- witnesses called for a moratorium

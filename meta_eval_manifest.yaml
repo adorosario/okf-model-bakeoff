@@ -1,0 +1,96 @@
+# Meta-evaluation manifest: which artifacts to grade against which rubric.
+# Paths beginning with $REPO/ are resolved relative to /app inside the container.
+# Paths beginning with ~ are resolved against the user home (used for the plan file).
+
+artifacts:
+  # ---------- Plan / spec ----------
+  - path: $REPO/data/plan_so-here-is-the-sharded-minsky.md
+    type: plan_spec
+    description: The full spec/plan markdown (mirrored into /app/data so the container can read it).
+
+  # ---------- Schema ----------
+  - path: $REPO/src/customgpt_indexer/models.py
+    type: schema
+    description: Pydantic models — DocumentMetadata + GenerateRequest + GenerateResult.
+
+  # ---------- Agent loop ----------
+  - path: $REPO/src/customgpt_indexer/agent/loop.py
+    type: agent_loop
+    description: Survey/Extract/Relate/Compose orchestration.
+
+  - path: $REPO/src/customgpt_indexer/agent/prompts.py
+    type: agent_loop
+    description: System prompts for extract + compose.
+
+  - path: $REPO/src/customgpt_indexer/agent/tools.py
+    type: agent_loop
+    description: Deterministic helpers — outline detection, PII regex, token counting.
+
+  # ---------- API ----------
+  - path: $REPO/src/customgpt_indexer/api.py
+    type: api
+    description: FastAPI POST/GET task endpoints.
+
+  - path: $REPO/src/customgpt_indexer/tasks.py
+    type: api
+    description: Celery task wrapping the agent loop with loop-aware async runner.
+
+  # ---------- Bench framework ----------
+  - path: $REPO/src/customgpt_indexer/bench/scorers/deterministic.py
+    type: bench_framework
+    description: Format / token / citation / metadata accuracy scorers.
+
+  - path: $REPO/src/customgpt_indexer/bench/scorers/llm_judge.py
+    type: bench_framework
+    description: LLM-as-judge scorers — faithfulness + coverage.
+
+  - path: $REPO/src/customgpt_indexer/bench/runner.py
+    type: bench_framework
+    description: Bench dataset orchestrator + scorecard writer.
+
+  # ---------- Tests ----------
+  - path: $REPO/tests/test_loop_merge.py
+    type: tests
+    description: Loop-merge unit tests (no LLM).
+
+  - path: $REPO/tests/test_scorers.py
+    type: tests
+    description: Deterministic-scorer unit tests.
+
+  - path: $REPO/tests/test_api_integration.py
+    type: tests
+    description: FastAPI + Celery eager-mode integration tests.
+
+  # ---------- New core-logic modules added this turn ----------
+  - path: $REPO/src/customgpt_indexer/agent/classify.py
+    type: agent_loop
+    description: Polite-reclassification defense (title heuristic + separate classifier pass).
+
+  - path: $REPO/src/customgpt_indexer/bench/calibrate.py
+    type: bench_framework
+    description: Cohen's-kappa judge calibration scaffolding (#17 fix).
+
+  - path: $REPO/src/customgpt_indexer/parsers/protocol.py
+    type: agent_loop
+    description: DocumentParser Protocol + registry — pluggable parser abstraction.
+
+  - path: $REPO/src/customgpt_indexer/logging_setup.py
+    type: api
+    description: structlog JSON logging + task-context binding (G5 observability fix).
+
+  # ---------- Dataset gold (sample) ----------
+  - path: $REPO/bench/dataset/blog_rag_vs_finetuning/gold.yaml
+    type: dataset_gold
+    description: Gold spec for a synthetic blog post.
+
+  - path: $REPO/bench/dataset/hearing_ai_game_changers_2018/gold.yaml
+    type: dataset_gold
+    description: Gold spec for the Agent V3 transcript.
+
+  - path: $REPO/bench/dataset/contract_msa_acme_globex/gold.yaml
+    type: dataset_gold
+    description: Gold spec for a contract MSA (hard-difficulty).
+
+  - path: $REPO/bench/dataset/arxiv_attention_is_all_you_need/gold.yaml
+    type: dataset_gold
+    description: Gold spec for the arXiv "Attention Is All You Need" paper.

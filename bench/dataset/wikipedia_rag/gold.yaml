@@ -1,0 +1,22 @@
+doc_id: wikipedia_rag
+difficulty: hard
+description: Wikipedia article on Retrieval-Augmented Generation. Tests well-structured
+  HTML with citations + multiple sections.
+expected_document_type: other
+expected_domain: engineering
+expected_freshness_horizon: evergreen
+expected_publication_date: null
+expected_language: en
+expected_audience: general_public
+expected_intent: inform
+must_include_topics:
+- retrieval-augmented generation
+must_include_keywords:
+- retrieval
+- RAG
+- language model
+must_cover_points:
+- RAG combines retrieval of external knowledge with generation by a language model.
+- Key components include a retriever and a generator (often an LLM).
+must_not_contain:
+- Wikipedia is not a reliable source

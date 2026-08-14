@@ -1,0 +1,25 @@
+doc_id: gutenberg_alice_excerpt
+difficulty: hard
+description: "Alice in Wonderland (Lewis Carroll, 1865) full HTML. Long-form narrative\
+  \ \u2014 tests > 100K-token corpus handling, language detection, no-tables."
+expected_document_type: other
+expected_domain: general
+expected_freshness_horizon: evergreen
+expected_publication_date: '1865-11-26'
+expected_language: en
+expected_audience: general_public
+expected_intent: inform
+must_include_topics:
+- Alice
+must_include_keywords:
+- Alice
+- Wonderland
+- Cheshire
+must_cover_points:
+- The book follows a young girl named Alice who falls down a rabbit hole into a fantasy
+  world.
+- Notable characters include the White Rabbit, the Cheshire Cat, and the Queen of
+  Hearts.
+must_not_contain:
+- Alice is a real historical person born in 1995
+- this book was banned in every country

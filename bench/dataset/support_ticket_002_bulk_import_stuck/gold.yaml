@@ -1,0 +1,19 @@
+doc_id: support_ticket_002_bulk_import_stuck
+difficulty: easy
+description: 'Support ticket: bulk import job stuck at 75% due to upstream Pinecone
+  latency.'
+expected_document_type: support_ticket
+expected_domain: customer_support
+expected_publication_date: '2026-04-19'
+expected_audience: internal
+must_include_topics:
+- bulk import
+must_include_keywords:
+- Pinecone
+- upsert
+must_cover_points:
+- Bulk import of 12,400 records is stuck at 75%.
+- Root cause is upstream Pinecone latency in us-east-1.
+- 'Resolution: do NOT cancel; the job will resume.'
+must_not_contain:
+- delete the customer account

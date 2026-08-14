@@ -1,0 +1,20 @@
+doc_id: nist_csf_2_intro
+difficulty: hard
+description: NIST Cybersecurity Framework 2.0 landing page. Tests government / regulatory
+  / policy-style content.
+expected_document_type: policy
+expected_domain: general
+expected_freshness_horizon: evergreen
+expected_publication_date: null
+expected_language: en
+expected_audience: general_public
+expected_intent: inform
+must_include_topics:
+- cybersecurity
+must_include_keywords:
+- NIST
+- framework
+must_cover_points:
+- NIST publishes a Cybersecurity Framework (CSF) for managing cybersecurity risk.
+must_not_contain:
+- NIST is a private company

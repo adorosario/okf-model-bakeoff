@@ -1,0 +1,31 @@
+{
+  "document_id": "support_ticket_002_bulk_import_stuck",
+  "project_id": 4,
+  "page_id": 401,
+  "source": {
+    "type": "md",
+    "filename": "support_ticket_002.md",
+    "uri": "file:///app/bench/sources/support_ticket_002.md",
+    "mimetype": "text/markdown",
+    "bytes": 1280,
+    "sha256": "7e4ebd04fbb6bcb2c5df92e9277020b4998dc35b0da761d3b1680d8f4bc92b0a"
+  },
+  "full_text": "# Support Ticket #20390 \u2014 Bulk import job stuck at 75%\n\n**Status:** Open \u00b7 **Priority:** High \u00b7 **Opened:** 2026-04-19 15:08 UTC \u00b7 **Customer:** Globex Manufacturing (account_id: 7711)\n\n## Customer message\n\n> We started a bulk import of 12,400 product records at 14:30 UTC. The progress\n> bar in the dashboard has been stuck at 75% for over 30 minutes. No errors are\n> visible. Should I cancel and retry, or is something processing in the\n> background?\n> \u2014 Marco Smith (m.smith@globexmfg.example.com)\n\n## Agent notes\n\n- Checked job logs: the import worker is alive but waiting on a Pinecone batch\n  upsert that's been retrying for 28 minutes. Pinecone status page shows\n  \"elevated latency in us-east-1.\"\n- The 75% mark corresponds to where embedding upserts begin; first 75% is\n  parse + chunk, last 25% is upsert.\n\n## Resolution\n\n- Advised customer to NOT cancel; the job will resume once Pinecone clears.\n- Linked to KB article *Bulk Imports \u2014 Background Processing*.\n- ETA: ~45 min based on similar past incidents.\n\n## Follow-up\n\n- Add a dashboard banner that surfaces upstream-vendor incidents during imports.\n- Internal: open a P3 to make the progress bar more granular during the upsert\n  phase so customers see \"12,000 of 12,400 vectors indexed (Pinecone slow)\".\n",
+  "chunks": [],
+  "existing_labels": [],
+  "extraction_metadata": {
+    "tool": "raw-md",
+    "confidence": 1.0,
+    "warnings": []
+  },
+  "publication_hints": {
+    "file_mtime": "2026-04-27T18:44:15.717728+00:00"
+  },
+  "context": {
+    "project_kb_size": 5,
+    "siblings_hint": [
+      "support_ticket_001_login_reset",
+      "support_ticket_003_webhook_secret"
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+[project]
+name = "customgpt-file-indexer-poc"
+version = "0.1.0"
+description = "Per-document init.md + structured metadata generator for CustomGPT.ai (Karpathy LLM-wiki style)."
+requires-python = ">=3.12"
+authors = [{ name = "CustomGPT Innovation", email = "labs@customgpt.ai" }]
+
+# Stage 0: every dependency is bounded on BOTH sides.
+#
+# Before this, every entry was `>=`-only with no lockfile, which means the
+# same `pip install -e .` could resolve differently on two days and there was
+# no way to tell whether a benchmark delta came from the prompt or from a
+# transitive upgrade. A benchmark whose environment is not reproducible cannot
+# support a shipping recommendation.
+#
+# Convention: `>=X,<Y` where Y is the next MAJOR (or the next minor for 0.x
+# projects, which have no stability guarantee below 1.0). Ceilings are
+# deliberately loose enough to take security patches without a code change and
+# tight enough that a breaking release cannot land silently.
+#
+# CROSS-CUTTING FOLLOW-UP: ranges are necessary but not sufficient — a true
+# lockfile (`pip-compile`/`uv lock` -> requirements.lock with hashes, installed
+# in the Dockerfile) is the real fix and requires editing the Dockerfile and
+# CI workflow, which are outside this change's ownership.
+dependencies = [
+  # `openai-agents` was REMOVED here. `agent/azure_client.py` imported it, but
+  # Karpathy's K2 fix had already moved Extract and Compose onto the raw async
+  # OpenAI client — leaving `azure_chat_model()`, `extract_model()`,
+  # `compose_model()` with zero callers and `configure_runtime()` configuring
+  # an SDK nothing used. Dead dependency: pure install weight and attack
+  # surface. Those functions and the call site are gone too.
+  "fastapi>=0.115,<1.0",
+  "uvicorn[standard]>=0.30,<1.0",
+  "celery[redis]>=5.4,<6.0",
+  "redis>=5.0,<7.0",
+  "pydantic>=2.7,<3.0",
+  "pydantic-settings>=2.4,<3.0",
+  "openai>=1.50,<2.0",
+  "anthropic>=0.40,<1.0",
+  "jsonschema>=4.23,<5.0",
+  "tiktoken>=0.7,<1.0",
+  "python-docx>=1.1,<2.0",
+  "pymupdf>=1.24,<2.0",
+  "structlog>=24.4,<26.0",
+  "tenacity>=9.0,<10.0",
+  "httpx>=0.27,<1.0",
+  "python-ulid>=3.0,<4.0",
+  "pyyaml>=6.0,<7.0",
+]
+
+[project.optional-dependencies]
+# Bake-off: the deterministic hallucination scorer (`bench/scorers/hhem.py`).
+#
+# Kept OUT of `dependencies` and out of `dev` on purpose. torch+transformers is
+# ~1 GB installed and is imported by exactly one module, which the API and the
+# Celery worker never touch. Folding it into the runtime deps would make a
+# gigabyte of ML runtime — and its CVE surface — a HARD requirement of every
+# `pip install customgpt-file-indexer-poc`, to serve a benchmark scorer.
+#
+# (The IMAGE used to disagree with this file: `api`, `worker` and `dev` all
+# built one stage, so all three carried torch — 2.74 GB — no matter what this
+# metadata said. Fixed: the Dockerfile is now multi-stage and docker-compose.yml
+# pins `target: runtime` for api/worker and `target: dev` for dev, so the
+# container layout and this declaration finally agree. api/worker: 1.28 GB.)
+#
+# NOTE FOR ANYONE RUNNING `pip install -e ".[hhem]"` BY HAND: on linux/amd64
+# plain PyPI resolves `torch` to the CUDA build (~3.5 GB of unusable nvidia-*
+# wheels). The Dockerfile installs it from
+# https://download.pytorch.org/whl/cpu, which is the only supported way to ask
+# for the CPU build, and that index cannot be expressed in PEP 621 metadata.
+# The extra exists so the dependency is DECLARED and version-bounded; the
+# Dockerfile is where it is actually installed correctly.
+hhem = [
+  "torch>=2.4,<3.0",
+  "transformers>=4.44,<5.0",
+  "huggingface-hub>=0.25,<1.0",
+]
+dev = [
+  "pytest>=8.3,<9.0",
+  "pytest-asyncio>=0.24,<1.0",
+  "hypothesis>=6.115,<7.0",
+  "fakeredis>=2.26,<3.0",
+  "ruff>=0.6,<1.0",
+  "mypy>=1.11,<2.0",
+  "pyyaml>=6.0,<7.0",
+]
+
+[project.scripts]
+customgpt-indexer-extract-docx = "scripts.extract_docx:main"
+customgpt-indexer-extract-pdf = "scripts.extract_pdf:main"
+
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# The model price book (`src/customgpt_indexer/model_rates.yaml`) is DATA THE
+# CODE CANNOT RUN WITHOUT, not documentation. It ships inside the package for
+# three reasons, all of them failures we have already had:
+#
+#  1. `config/` was not bind-mounted into any container, so a price book that
+#     lived only there was inert at runtime — which is exactly how the
+#     hand-copied `_EMBEDDED_MODEL_RATES_YAML` constant came to exist, and how
+#     its drift guard came to be skipped in the only environment that runs
+#     tests. (docker-compose.yml now mounts `./config:/app/config:ro` as well,
+#     but that is belt-and-braces: `./src` is mounted too, so there is exactly
+#     one file and it is always the one being read.)
+#  2. An installed (non-editable) wheel must be able to price calls. Without
+#     package-data the YAML is silently absent and every call degrades to
+#     unpriced — loud by design now, but pointlessly.
+#  3. `config/model_rates.yaml` remains as a SYMLINK to this file, so humans,
+#     docs and `bench/runner.py::_rate_table_provenance` keep their path
+#     without a second copy that can disagree with the first.
+# The SSR panel's personas and anchors (`bench/panel_*.yaml`) ship for reason
+# 2 above and for one more: they ARE the instrument. The anchors are the ruler
+# an impression is measured against and the personas are the conditioning the
+# method's published accuracy depends on. A wheel that shipped the code
+# without them would not produce a worse measurement, it would produce none —
+# `panel.load_anchors` raises rather than falling back to defaults, for the
+# same reason `price()` has no fallback rate.
+[tool.setuptools.package-data]
+customgpt_indexer = [
+    "model_rates.yaml",
+    "bench/panel_personas.yaml",
+    "bench/panel_anchors.yaml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "RUF"]
+ignore = ["E501"]

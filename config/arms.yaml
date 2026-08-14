@@ -1,0 +1,565 @@
+# =====================================================================
+# EXPERIMENT ARMS  —  the bake-off's independent variable, as DATA.
+# =====================================================================
+#
+# Bake-off, 2026-08-06. Rev 2 (B2: availability).
+#
+# WHY THIS FILE EXISTS
+# --------------------
+# We are choosing the production model for the per-document init.md
+# generator. The incumbent is gpt-4o-mini. Today's price work says it is the
+# worst of the cheap tier: openai:gpt-5.6-luna ($0.20/$1.20) is competitive
+# with gemini-2.5-flash-lite ($0.10/$0.40) and strictly cheaper than
+# gemini-3.1-flash-lite ($0.25/$1.50). Quality on OUR documents is unmeasured
+# for every one of them.
+#
+# Before this file, "which models did that run use?" was answered by a
+# `--arm` string that resolved through `loop.COST_TIER_MODELS` if it happened
+# to name a cost tier and otherwise fell through to the `.env` defaults
+# behind a `log.warning`. That is defect D4: a scorecard labelled
+# `a5-luna` reporting numbers produced by `gpt-4.1-mini`. A bake-off whose
+# arm labels can lie is worse than no bake-off, because it produces a
+# confident wrong decision instead of no decision.
+#
+# So: arms are data, every arm names its models EXPLICITLY and namespaced,
+# and `bench/cli.py::validate_arm` refuses to start a run it cannot prove
+# will use those models. There is no silent fallback path. See
+# `config/README.md`.
+#
+# ---------------------------------------------------------------------
+# WHAT REV 2 FIXED, AND THE LESSON IN IT
+# ---------------------------------------------------------------------
+# Rev 1 of this file wired FOUR of the nine arms to Azure deployments that
+# DO NOT EXIST on this subscription. All four had correct, freshly verified
+# rate rows. All four returned 404 DeploymentNotFound the first time anyone
+# actually called them:
+#
+#     azure:gpt-4o-mini    <- a2, THE INCUMBENT BASELINE
+#     azure:gpt-4.1        <- a0 compose
+#     azure:gpt-4.1-nano   <- a4
+#     azure:gpt-5.4-nano   <- a6
+#
+#     A RATE ROW PROVES ARITHMETIC, NOT AVAILABILITY.
+#
+# `validate_arm` checked six things about every arm and not one of them was
+# "can this process reach this model". Every gate passed, in CI, on an arm
+# that could not make a single call — and the arm at the centre of the whole
+# experiment ("gpt-4o-mini is the worst of the cheap tier") was one of them.
+# An unrunnable baseline does not make the bake-off wrong; it makes it
+# unfalsifiable, which is worse.
+#
+# The fix is two-sided:
+#   * every arm below now names models that were CALLED on 2026-08-06, and
+#     records what the API said it was (`observed_models`);
+#   * `model_rates.yaml` carries a matching `availability:` block per row, so
+#     the not-deployed models stay priced (the arithmetic is still true) but
+#     are visibly unreachable, with the re-probe command in its header.
+#
+# Neither is a substitute for probing before a paid run. Nothing in CI can
+# re-probe: the offline suite has no credentials. See `known_gaps ->
+# priced_rows_are_not_availability`.
+#
+# The user also directed: use the OpenAI API, not the Azure one. Rev 1 wired
+# `azure:` anyway while `openai:` rows for exactly those models sat unused in
+# the rate book. Rev 2 is `openai:` everywhere EXCEPT a1 — see a1's note; it
+# is Azure on purpose, because that is what production runs.
+#
+# ---------------------------------------------------------------------
+# FIELDS
+# ---------------------------------------------------------------------
+#   id            the arm label; matches the key. Appears on the scorecard.
+#   extract       namespaced model id for the extract pass ("<provider>:<model>")
+#   compose       namespaced model id for the compose pass
+#   mode          pipeline shape. `two_pass` = the shipped
+#                 extract -> relate -> compose loop plus the separate
+#                 classify call. It is the ONLY implemented mode; any other
+#                 value is a hard error rather than a silent no-op.
+#   routing       REQUIRED, and stated rather than inferred. Exactly one of:
+#                   cost_tier        this arm is aimed via `cost_tier` below,
+#                                    which `loop.COST_TIER_MODELS` maps to
+#                                    these same two models.
+#                   explicit_models  this arm is aimed by its `extract` /
+#                                    `compose` ids directly, which needs
+#                                    `loop.ARM_EXPLICIT_MODEL_ROUTING`.
+#                 The vocabulary is `bench/cli.py::validate_arm`'s own
+#                 `routing` return value, so the declaration and the proof use
+#                 one set of words. `validate_arm` DERIVES routing from the
+#                 presence of `cost_tier`; this field is the human claim it
+#                 must agree with. If they ever disagree, the file is lying
+#                 about which of the two paths the run took, which is D4 again
+#                 in a new costume.
+#   cost_tier     Set if and only if `routing: cost_tier`. Only valid when
+#                 `loop.COST_TIER_MODELS[tier]` maps to EXACTLY this arm's
+#                 (extract, compose) bare names — `validate_arm` cross-checks
+#                 it and refuses on mismatch.
+#   deployment_verified_on / deployment_status / observed_models
+#                 THE ROUND-2 ADDITION. `deployment_verified_on` is the date
+#                 someone CALLED both models of this arm, not the date someone
+#                 read a price. `observed_models` is what the API reported
+#                 back — the only evidence that the id we send is the model we
+#                 get. See `model_rates.yaml`'s header for the re-probe
+#                 command. Not read by any code: a stale date here cannot
+#                 corrupt a number, it can only fail to warn you.
+#   ship          bool. False = this arm may be BENCHMARKED but can never be
+#                 the production answer. Used for retiring models kept as
+#                 price/context reference points.
+#   ship_blocked_reason  required whenever `ship: false`.
+#   notes         why the arm is in the bake-off at all.
+#
+# Every model named here must have a rate row in
+# `src/customgpt_indexer/model_rates.yaml`. `price()` raises on a missing
+# row, so an arm naming an unpriced model would produce a scorecard whose
+# cost column is null — comparable to nothing. `validate_arm` catches that
+# before the run starts, and `tests/test_cost_rates.py` catches it in CI.
+#
+# ---------------------------------------------------------------------
+# ROUTING — READ THIS BEFORE ADDING AN ARM
+# ---------------------------------------------------------------------
+# Two of the nine arms (a1, a3) can be aimed by `cost_tier` today. The other
+# seven name models outside `loop.COST_TIER_MODELS` and are declared
+# `routing: explicit_models`. Until explicit routing lands, `validate_arm`
+# hard-fails those seven with an explanation rather than running the `.env`
+# defaults under their label.
+#
+# When explicit per-arm model routing lands, the agent that lands it sets
+# ONE flag so this file starts working:
+#
+#     customgpt_indexer.agent.loop.ARM_EXPLICIT_MODEL_ROUTING = True
+#
+# `validate_arm` probes exactly that attribute. It is deliberately a single
+# greppable name so the capability and the gate cannot drift apart.
+# =====================================================================
+
+schema_version: 1
+
+# The one implemented pipeline shape. Listed so `validate_arm` can reject a
+# typo'd mode instead of ignoring it.
+supported_modes: ["two_pass"]
+
+# Bookkeeping for the availability probe that produced every
+# `deployment_verified_on` below. Not read by any code.
+deployment_probe:
+  probed_on: "2026-08-06"
+  method: >-
+    One real ~20-token chat completion per model through this repo's own
+    provider layer (agent/providers/resolve_provider -> .complete), i.e. the
+    same code path a benchmark run takes. Not a models.list() call: listing
+    proves a catalogue entry, calling proves a deployment.
+  command_in: "src/customgpt_indexer/model_rates.yaml header"
+  azure_deployments_that_exist: ["gpt-4.1-mini", "gpt-5.5", "gpt-5-nano"]
+  azure_deployments_that_404: ["gpt-4o-mini", "gpt-4.1", "gpt-4.1-nano", "gpt-5.4-nano"]
+  caveat: >-
+    A point-in-time fact with no CI guard (the offline suite has no
+    credentials). Re-probe before any paid run rather than trusting these
+    dates.
+
+arms:
+
+  # ---- Continuity / control arms -------------------------------------
+  # These two exist so every challenger has something to be better THAN.
+
+  a0-gpt41mini-gpt41:
+    id: a0-gpt41mini-gpt41
+    extract: "openai:gpt-4.1-mini"
+    compose: "openai:gpt-4.1"
+    mode: two_pass
+    routing: explicit_models
+    # No cost_tier: COST_TIER_MODELS has no (gpt-4.1-mini, gpt-4.1) pair.
+    deployment_verified_on: "2026-08-06"
+    deployment_status: live
+    observed_models:
+      extract: "gpt-4.1-mini-2025-04-14"
+      compose: "gpt-4.1-2025-04-14"
+    ship: true
+    notes: >-
+      Continuity arm: the extract/compose pair the v0.3 scorecards were
+      generated with, carried forward so the bake-off can be read against the
+      historical numbers instead of starting from a blank page.
+      REV 2: was azure:gpt-4.1-mini / azure:gpt-4.1. The compose deployment
+      does not exist (404), so this arm could not run at all. Moved to
+      openai:, which required ADDING an openai:gpt-4.1 rate row (verified
+      2026-08-06 against the pricing page AND the gpt-4.1 model page: $2.00 /
+      $0.50 cached / $8.00, batch $1.00/$4.00). Both halves moved, not just
+      the broken one: a mixed azure-extract/openai-compose arm would let an
+      endpoint difference masquerade as a model difference. The extract model
+      reports the same snapshot on both providers (gpt-4.1-mini-2025-04-14),
+      which is what keeps the comparison to the Azure-era scorecards honest.
+
+  a1-shipped-xhigh:
+    id: a1-shipped-xhigh
+    extract: "azure:gpt-4.1-mini"
+    compose: "azure:gpt-5.5"
+    mode: two_pass
+    routing: cost_tier
+    cost_tier: xhigh          # == COST_TIER_MODELS["xhigh"]; cross-checked.
+    deployment_verified_on: "2026-08-06"
+    deployment_status: live
+    observed_models:
+      extract: "gpt-4.1-mini-2025-04-14"
+      compose: "gpt-5.5-2026-04-24"
+    ship: true
+    notes: >-
+      THE SHIPPED DEFAULT (.env DEFAULT_COST_TIER=xhigh). The quality bar a
+      cheap challenger has to reach, and the cost number a cheap challenger
+      has to beat. Also the only arm whose compose model is context-tiered:
+      above 272,000 input tokens its rate doubles to $10/$45.
+      DELIBERATELY THE ONE AZURE ARM. Every other arm moved to openai: per
+      the user's direction, but this arm is the cost anchor everything else is
+      quoted against, and production runs it on Azure — quoting the anchor off
+      a different endpoint would silently rebase every comparison. Both
+      deployments were probed live 2026-08-06, so unlike rev 1's Azure arms
+      this one is known to work rather than assumed to.
+
+  a2-4o-mini:
+    id: a2-4o-mini
+    extract: "openai:gpt-4o-mini"
+    compose: "openai:gpt-4o-mini"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-06"
+    deployment_status: live
+    observed_models:
+      extract: "gpt-4o-mini-2024-07-18"
+      compose: "gpt-4o-mini-2024-07-18"
+    ship: true
+    notes: >-
+      THE INCUMBENT BASELINE. Today's price finding is that gpt-4o-mini
+      ($0.15/$0.60) is the worst of the cheap tier — dearer than
+      gemini-2.5-flash-lite and gpt-5-nano on both axes and dearer than
+      gpt-5.6-luna on input. This arm is what makes that claim falsifiable on
+      quality rather than only on price.
+      REV 2: was azure:gpt-4o-mini, which 404s. The arm the entire experiment
+      is defined against could not have made one call, and the failure would
+      have surfaced as a crashed arm mid-run rather than as a refusal at
+      t=0. openai:gpt-4o-mini has identical published rates (the 1.00x Global
+      assumption, enforced by test_azure_and_openai_rows_agree) and resolves
+      to a pinned snapshot, gpt-4o-mini-2024-07-18.
+
+  # ---- Cheap-tier challengers ----------------------------------------
+
+  a3-5nano:
+    id: a3-5nano
+    extract: "azure:gpt-5-nano"
+    compose: "azure:gpt-5-nano"
+    mode: two_pass
+    routing: cost_tier
+    cost_tier: low            # == COST_TIER_MODELS["low"]; cross-checked.
+    deployment_verified_on: "2026-08-06"
+    deployment_status: live
+    observed_models:
+      extract: "gpt-5-nano-2025-08-07"
+      compose: "gpt-5-nano-2025-08-07"
+    ship: true
+    notes: >-
+      Cheapest priced row in the book ($0.05/$0.40). NOTE it carries a
+      shutdown date of 2026-12-11 (replacement gpt-5.6-luna) — see the
+      `deprecation` block on its rate row. It is left `ship: true` because it
+      is a live production tier today, but a win here is a ~4-month win and
+      the CLI prints that in a banner.
+      Kept on azure: (not moved to openai:) because it is the `low` COST TIER
+      itself: `COST_TIER_MODELS["low"]` names the bare Azure deployment, and
+      repointing the arm at openai: would break the tier cross-check and cost
+      this arm its only working routing path. The deployment was probed live
+      2026-08-06.
+
+  a4-41nano:
+    id: a4-41nano
+    extract: "openai:gpt-4.1-nano"
+    compose: "openai:gpt-4.1-nano"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-06"
+    deployment_status: live
+    observed_models:
+      extract: "gpt-4.1-nano-2025-04-14"
+      compose: "gpt-4.1-nano-2025-04-14"
+    ship: false
+    ship_blocked_reason: >-
+      RETIRES 2026-10-23 (deprecated 2026-04-22, replacement gpt-5.6-luna;
+      https://developers.openai.com/api/docs/deprecations). This arm is a
+      PRICE/CONTEXT REFERENCE ONLY. It may be benchmarked — its 1,047,576-token
+      window and $0.10/$0.40 rate are a useful frontier marker — but it can
+      never be the production answer, and any summary that ranks it must say
+      so. The CLI refuses to run it without --allow-unshippable-arm.
+      NOTE `deployment_status: live` and `ship: false` are both true and are
+      answering different questions: the model is reachable TODAY and
+      unshippable ALWAYS. Neither field may be read as the other.
+    notes: >-
+      Reference point on the price/context frontier, not a candidate.
+      REV 2: was azure:gpt-4.1-nano, which 404s — so this arm was doubly
+      unusable (not deployed AND retiring). Moved to openai:, which is live,
+      so the reference datapoint can actually be collected before October.
+
+  a5-luna:
+    id: a5-luna
+    extract: "openai:gpt-5.6-luna"
+    compose: "openai:gpt-5.6-luna"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-06"
+    deployment_status: live
+    observed_models:
+      # The API returns the bare alias with no date suffix for this model,
+      # unlike every 4.x/5.0 model in the field. Recorded as observed: it is
+      # NOT evidence of a pinned snapshot, and a mid-bake-off alias move would
+      # be invisible here.
+      extract: "gpt-5.6-luna"
+      compose: "gpt-5.6-luna"
+    ship: true
+    notes: >-
+      THE REASON THIS BAKE-OFF EXISTS. $0.20/$1.20 with a 922,000-token input
+      window, GA 2026-07-09, and cheaper than gemini-3.1-flash-lite on both
+      axes. CONTEXT-TIERED: above 272,000 input tokens the rate doubles to
+      $0.40/$1.80, so its cost advantage narrows on the longest documents —
+      the price book models that, and the scorecard's cost column will show
+      it. `openai:` and not `azure:`: Azure availability of the GPT-5.6
+      family is unverified (see known_gaps in model_rates.yaml), and rev 2
+      demonstrated exactly what assuming an Azure deployment costs.
+
+  a6-54nano:
+    id: a6-54nano
+    extract: "openai:gpt-5.4-nano"
+    compose: "openai:gpt-5.4-nano"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-06"
+    deployment_status: live
+    observed_models:
+      extract: "gpt-5.4-nano-2026-03-17"
+      compose: "gpt-5.4-nano-2026-03-17"
+    ship: true
+    notes: >-
+      $0.20/$1.25 — the same input price as luna and slightly dearer on
+      output, with a 272,000-token input limit instead of 922,000. Included
+      so "luna wins" cannot be confounded with "the newest nano wins".
+      REV 2: was azure:gpt-5.4-nano, which 404s. Moved to openai: (same
+      published rates), probed live, resolves to gpt-5.4-nano-2026-03-17.
+
+  # ---- Gemini challengers --------------------------------------------
+
+  a7-gemini25fl:
+    id: a7-gemini25fl
+    extract: "gemini:gemini-2.5-flash-lite"
+    compose: "gemini:gemini-2.5-flash-lite"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-06"
+    deployment_status: live
+    observed_models:
+      extract: "gemini-2.5-flash-lite"
+      compose: "gemini-2.5-flash-lite"
+    ship: true
+    notes: >-
+      $0.10/$0.40 — the cheapest non-deprecated candidate in the field. If it
+      matches luna on quality it wins on price outright. Cost caveat carried
+      on its rate row: its cached-token rate is deliberately NOT modelled
+      (explicit-cache-only, with an hourly storage leg), so cached tokens
+      bill at the full input rate — an over-estimate, stamped into
+      rate_source. Immaterial while the indexer reuses no prefix.
+
+  a8-gemini31fl:
+    id: a8-gemini31fl
+    extract: "gemini:gemini-3.1-flash-lite"
+    compose: "gemini:gemini-3.1-flash-lite"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-06"
+    deployment_status: live
+    observed_models:
+      extract: "gemini-3.1-flash-lite"
+      compose: "gemini-3.1-flash-lite"
+    ship: true
+    notes: >-
+      $0.25/$1.50 — the most expensive of the cheap tier, dearer than luna on
+      BOTH axes. It has to win on quality by enough to justify that, or the
+      decision is made for us.
+
+  # ---- OpenRouter: the Chinese-lab tier (rev 3, 2026-08-07) -----------
+  #
+  # WHY THESE ARMS EXIST
+  # --------------------
+  # bakeoff3 settled the Western field: a5-luna reaches 0.9176 mean at
+  # $0.0147/doc against the shipped a1's 0.9366 at $0.2100/doc. The open
+  # question it cannot answer is whether the Chinese labs' flash tier — which
+  # prices an order of magnitude below luna — closes enough of that 0.019 gap
+  # (measured judge noise floor is ~0.067/doc, so "enough" may be "any") to
+  # change the recommendation. Every model below was on the live OpenRouter
+  # catalogue on 2026-08-07 and every one was CALLED from this repo's own
+  # provider code before its arm was written.
+  #
+  # ROUTING IS PINNED, AND THAT IS A COST FACT, NOT A PLUMBING DETAIL
+  # ----------------------------------------------------------------
+  # OpenRouter is a broker. Its catalogue price is the CHEAPEST endpoint's
+  # price and an unpinned request may be served by an endpoint charging up to
+  # 3.6x that (measured; see the OpenRouter section of model_rates.yaml).
+  # `agent/providers/openrouter.py::PINNED_ROUTES` therefore pins one endpoint
+  # per model with `allow_fallbacks: false` and RAISES if another answers, so
+  # the rate row is the rate charged. Every arm below inherits that pin; none
+  # of them can select a route of its own, and none should be able to.
+  #
+  # ROUTING FIELD: all five are `explicit_models`. There is no cost tier for
+  # any of them and there must not be — `COST_TIER_MODELS` is a table of Azure
+  # deployment names. `arm_models_declared` (two namespaced ids) is what makes
+  # them citable, exactly as it does for a5/a8.
+  #
+  # ---------------------------------------------------------------------
+  # TWO MODELS FROM THE BRIEF ARE DELIBERATELY ABSENT
+  # ---------------------------------------------------------------------
+  # The brief listed seven. Five are below. The other two are priced in
+  # model_rates.yaml (the rates were read from the live endpoint and are
+  # correct) and have NO ARM, because both fail the pipeline's hard
+  # requirement that the extract pass returns a JSON object:
+  #
+  #   openrouter:inclusionai/ling-3.0-flash
+  #       HTTP 400 on any request carrying response_format=json_object:
+  #       "does not support feature: structured-outputs". `response_format` is
+  #       absent from `supported_parameters` on BOTH of its endpoints, so no
+  #       route supports it. It is the cheapest row in the entire price book
+  #       ($0.021/$0.063), which is exactly why the refusal is written down.
+  #
+  #   openrouter:qwen/qwen3.5-flash-02-23
+  #       Priced, deployed, answering, and WRONG. In json_object mode it
+  #       returns the bare float `-1.0000000000000002e+308` instead of an
+  #       object — 5/5 attempts, two system prompts, two user messages,
+  #       finish_reason "stop", billed in full. Single endpoint, so there is
+  #       no other route to try.
+  #
+  # Rev 2's lesson was "a rate row proves arithmetic, not availability".
+  # These two add a third: AVAILABILITY DOES NOT PROVE USABILITY. Both models
+  # pass every gate in `validate_arm` — priced, fresh, namespaced, reachable —
+  # and neither can complete one document. Only calling them with the
+  # pipeline's actual json_mode found it.
+
+  a9-qwen37flash:
+    id: a9-qwen37flash
+    extract: "openrouter:qwen/qwen3.7-flash"
+    compose: "openrouter:qwen/qwen3.7-flash"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-07"
+    deployment_status: live
+    observed_models:
+      extract: "qwen/qwen3.7-flash"
+      compose: "qwen/qwen3.7-flash"
+    ship: true
+    notes: >-
+      THE HEADLINE CHALLENGER. $0.03/$0.13 below 32,000 prompt tokens — 6.7x
+      cheaper than luna on input and 9.2x on output — with a 1,000,000-token
+      window, on Alibaba's own endpoint. CONTEXT-TIERED, and the boundary is
+      LOW: above 32,000 input tokens the rate triples to $0.10/$0.40, above
+      256,000 it goes to $0.20/$0.80. Our corpus (~14K tokens/document) sits
+      in the bottom tier for extract, so the headline rate is the one that
+      will mostly apply — but the compose prompt and any long document cross
+      it, and the price book models that so the scorecard shows it.
+      SECOND CAVEAT, and it is the one likely to decide this arm: reasoning is
+      ON BY DEFAULT (`reasoning.default_enabled: true`). A trivial 28-token
+      probe spent 194 of its 203 completion tokens on reasoning, all billed at
+      the output rate. Its cost per document will therefore run well above
+      what its headline rate suggests, and the ledger — which counts what the
+      API reports, not what the answer looks like — is what settles it.
+
+  a10-deepseekv4flash:
+    id: a10-deepseekv4flash
+    extract: "openrouter:deepseek/deepseek-v4-flash-0731"
+    compose: "openrouter:deepseek/deepseek-v4-flash-0731"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-07"
+    deployment_status: live
+    observed_models:
+      extract: "deepseek/deepseek-v4-flash-0731"
+      compose: "deepseek/deepseek-v4-flash-0731"
+    ship: true
+    notes: >-
+      $0.09/$0.18 FLAT with a 1,048,576-token window — the widest window in
+      this section and no context-tier cliff behind it, which makes it the
+      most predictable cost of the five on long documents. Output is only 2x
+      input (luna's is 6x, kimi's 4.2x), so it is the arm least penalised by a
+      verbose init.md. Pinned to DeepInfra fp4, the cheapest of 24 endpoints
+      AND one of the few serving the full window, so the pin costs no
+      capability here. Quantization is fp4 and that is a real variable: this
+      arm measures deepseek-v4-flash-as-served-by-DeepInfra-at-fp4, not the
+      model's ceiling.
+
+  a11-seed16flash:
+    id: a11-seed16flash
+    extract: "openrouter:bytedance-seed/seed-1.6-flash"
+    compose: "openrouter:bytedance-seed/seed-1.6-flash"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-07"
+    deployment_status: live
+    observed_models:
+      extract: "bytedance-seed/seed-1.6-flash"
+      compose: "bytedance-seed/seed-1.6-flash"
+    ship: true
+    notes: >-
+      $0.075/$0.30 below 128,000 prompt tokens, on ByteDance's own single
+      endpoint. Sits between deepseek-v4-flash and gemini-2.5-flash-lite on
+      price, so it is the arm that tests whether the Chinese flash tier's
+      value is the LAB or the PRICE POINT. CONTEXT-TIERED with an unusual
+      shape: above 128,000 input tokens input rises 33% but output MORE THAN
+      DOUBLES ($0.30 -> $0.80). Immaterial for this corpus, material for any
+      production document that is not.
+
+  a12-qwen332b:
+    id: a12-qwen332b
+    extract: "openrouter:qwen/qwen3-32b"
+    compose: "openrouter:qwen/qwen3-32b"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-10"
+    deployment_status: live
+    observed_models:
+      extract: "qwen/qwen3-32b"
+      compose: "qwen/qwen3-32b"
+    ship: true
+    notes: >-
+      $0.14/$0.57, an older dense 32B rather than a 2026 flash SKU, included
+      as the section's GENERATION CONTROL: without it, "qwen3.7-flash beats
+      gpt-4o-mini" cannot be separated from "any recent Qwen beats
+      gpt-4o-mini". Its price brackets a2's incumbent gpt-4o-mini ($0.14/$0.57
+      vs $0.15/$0.60 — above on input, below on output), which keeps the
+      comparison a fair one. REPINNED TWICE ON 2026-08-10, AND BOTH REASONS
+      ARE THE POINT. (1) Rev 2 pinned the catalogue's cheapest route
+      ($0.08/$0.28, DeepInfra fp8) and documented — correctly — that it serves
+      only a 40,960-token window. Documenting the limit did not stop it
+      binding: on the cn1 run it 400'd gutenberg_alice_excerpt (49,491 tokens)
+      and wikipedia_table_of_contents_layout (45,816), so the scorecard's
+      0.8393 was a mean over the 13 documents this arm had SELF-SELECTED by
+      failing on the two longest, while every other arm was averaged over 16.
+      That is not a cheaper arm, it is an incomparable one. (2) The first fix
+      pinned Alibaba, the cheapest 131,072 route, on the strength of a ping
+      that returned without raising. Alibaba answers json_mode with an empty
+      200 — no text, no usage, no cost, no finish_reason — so EVERY document
+      came back empty and the CN1 gate turned them into error rows. AN
+      ENDPOINT THAT ANSWERS IS NOT AN ENDPOINT THAT WORKS; probe for content,
+      not for the absence of an exception. SiliconFlow is the cheapest route
+      that serves the full window AND returns content, verified by a content
+      probe (2,039 in / 506 out, finish_reason stop, real JSON body).
+
+  a13-kimik26:
+    id: a13-kimik26
+    extract: "openrouter:moonshotai/kimi-k2.6"
+    compose: "openrouter:moonshotai/kimi-k2.6"
+    mode: two_pass
+    routing: explicit_models
+    deployment_verified_on: "2026-08-07"
+    deployment_status: live
+    observed_models:
+      extract: "moonshotai/kimi-k2.6"
+      compose: "moonshotai/kimi-k2.6"
+    ship: true
+    notes: >-
+      $0.5795/$2.44 — 27x ling's input rate, 2.9x luna's, and the only model
+      in this section that is NOT a cost play. It is the section's QUALITY
+      CEILING: if the cheap Chinese flash arms fall short of luna, kimi is
+      what says whether that is the price point or the labs. A win here that
+      the flash arms do not share means the answer is "you get what you pay
+      for" and the recommendation stays luna.
+      TWO CAVEATS ON ITS COST, both from `route:` on its rate row. (1) The
+      $0.5795 is Baidu's, cheapest of 23 endpoints spanning up to $1.20/$4.50
+      — unpinned, this arm's cost would be unattributable within 2.1x. (2)
+      Baidu's rate carries a 39% PROMOTIONAL DISCOUNT; the cheapest
+      non-promotional route (Chutes) is $0.58/$3.40, i.e. 39% more on output.
+      Any recommendation resting on this arm's cost must say so.

@@ -1,0 +1,25 @@
+doc_id: arxiv_layoutlm_v3
+difficulty: hard
+description: "LayoutLMv3 paper (Huang et al., 2022). Multi-modal pre-training for\
+  \ document AI \u2014 tests dense tables, figures, citations, math."
+expected_document_type: paper
+expected_domain: research
+expected_freshness_horizon: evergreen
+expected_publication_date: '2022-04-18'
+expected_language: en
+expected_audience: general_public
+expected_intent: inform
+must_include_topics:
+- layout
+- document
+must_include_keywords:
+- LayoutLM
+- pre-training
+- transformer
+must_cover_points:
+- LayoutLMv3 is a multimodal pre-trained model that unifies text, layout, and image
+  inputs for document AI.
+- The model uses unified text and image masking for self-supervised pre-training.
+must_not_contain:
+- the authors retracted this paper
+- BERT was first published in 2030

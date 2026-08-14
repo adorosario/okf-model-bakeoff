@@ -1,0 +1,1366 @@
+# =====================================================================
+# MODEL PRICE BOOK  —  the single source of truth for LLM cost in this repo.
+# =====================================================================
+#
+# Stage 0 fix (cost instrument). Before this file, per-call cost came from a
+# hand-maintained dict in `agent/loop.py` with FOUR verified defects:
+#
+#   1. `gpt-5.5` was priced at a "placeholder" $1.50/$12.00. Real Azure
+#      pricing is CONTEXT-TIERED and unique: $5.00/$30.00 at or below
+#      272,000 input tokens, $10.00/$45.00 above it. Input was understated
+#      3.33x and output 2.5x — and gpt-5.5 is the shipped .env default
+#      (DEFAULT_COST_TIER=xhigh -> compose=gpt-5.5).
+#   2. `gpt-5-nano` had NO row at all, so `_estimate_cost` fell through to a
+#      $2.50/$10.00 "conservative fallback". Real rate is $0.05/$0.40 — a 50x
+#      input / 25x output OVERstatement. Note the direction is opposite to
+#      defect 1: errors here did NOT all point the same way, which is exactly
+#      why a fallback that "errs conservative" is not a defensible design.
+#   3. v0.3 scorecards priced every document at half the all-gpt-4.1 rate.
+#   4. `classify_via_separate_pass` is a THIRD LLM call per document whose
+#      tokens never reached tokens_in/tokens_out/cost_usd at all.
+#
+# The class of bug behind #2 is "a model had no rate row and the code invented
+# one". That class recurs the moment a new provider is added. So the rule this
+# file enforces is:
+#
+#     A MISSING ROW RAISES. There is no fallback rate, ever.
+#     If a model cannot be priced, the ledger records cost_usd: null with
+#     cost_confidence: "unpriced". A plausible-looking wrong number is worse
+#     than an honest hole, because only the hole gets investigated.
+#
+# ---------------------------------------------------------------------
+# ID FORMAT
+# ---------------------------------------------------------------------
+# Every row is keyed by a NAMESPACED model id: "<provider>:<model>".
+#   azure:*      Azure OpenAI deployments (deployment name == model name here)
+#   openai:*     OpenAI direct (same numbers as azure global tier — see below)
+#   gemini:*     Google Gemini API
+#   anthropic:*  Anthropic API
+# Namespacing is what makes "gpt-4.1-mini on Azure" and a future
+# "gemini-2.5-flash-lite" unambiguous rows rather than colliding bare names.
+#
+# ---------------------------------------------------------------------
+# UNITS
+# ---------------------------------------------------------------------
+# All prices are USD per 1,000,000 tokens.
+#   in         standard (uncached) input
+#   out        standard output
+#   cached_in  input served from the provider's prompt cache, where the
+#              provider publishes a distinct rate. Omitted = no published
+#              cached rate; the pricer then charges cached tokens at the FULL
+#              input rate and stamps that decision into `rate_source` so the
+#              over-estimate is visible in the ledger rather than silent.
+#   batch_in / batch_out
+#              50%-discount batch/async tier, where published.
+#   context_tiers
+#              For models whose rate depends on the size of the input.
+#              Selected by TOTAL INPUT TOKENS of the call (tokens_in,
+#              cached included). `max_input_tokens: null` = the open-ended
+#              top tier. Tiers are evaluated in listed order.
+#
+# ---------------------------------------------------------------------
+# NON-RATE FIELDS (Bake-off, 2026-08-06)
+# ---------------------------------------------------------------------
+# The bake-off has to choose a production model for the per-document init.md
+# generator, and two things that are NOT prices decide that choice as hard as
+# price does. Both now live on the row, next to the rate, so nobody has to
+# reconcile a rate book against a wiki page:
+#
+#   context:
+#     max_input_tokens / max_output_tokens / total_context_window
+#     Capability, not price. A model that cannot ingest the document is not
+#     cheap, it is unusable — and `max_output_tokens` is what caps init.md.
+#     NOTE the deliberate name collision hazard: `context.max_input_tokens`
+#     is a HARD MODEL LIMIT; `context_tiers[].max_input_tokens` is a PRICE
+#     BOUNDARY. They are different numbers for the same model (gpt-5.5:
+#     1,050,000 limit vs a 272,000 price boundary). Never conflate them.
+#
+#   deprecation:
+#     deprecated_on / shutdown_on / replacement / source_url
+#     A model with a shutdown date CANNOT be the answer to "what do we ship",
+#     however well it scores. Carrying the date on the row is what stops a
+#     retiring model winning a bake-off and being discovered in October.
+#     `tests/test_cost_rates.py` asserts every deprecated row carries a real
+#     shutdown date, and `config/arms.yaml` marks such arms `ship: false`.
+#
+# Neither field is read by `price()`. They cannot change a number; they can
+# only make a disqualifying fact impossible to miss.
+#
+# ---------------------------------------------------------------------
+# AZURE vs OPENAI-DIRECT (documented assumption)
+# ---------------------------------------------------------------------
+# Azure OpenAI list price depends on the deployment's billing tier:
+#   Global      1.00x OpenAI direct
+#   Data Zone   1.10x
+#   Regional    1.10x - 1.21x  (region-dependent; 1.21 is the observed ceiling)
+# We model this as a MULTIPLIER (`azure_tier_multipliers`) applied on top of
+# the base numbers, with the active tier named in `azure_billing_tier`.
+# The `azure:*` base rows below are therefore the OpenAI-direct numbers, and
+# the effective rate is base * multiplier. The multiplier that was applied is
+# recorded in every ledger entry's `rate_source`.
+#
+# ASSUMPTION (stated, not hidden): this repo's Sweden endpoint is treated as
+# `global` (1.00x). If the deployment is actually Data Zone or Regional, flip
+# `azure_billing_tier` below — do NOT edit the base rows. If nobody has
+# verified the tier, `global` under-states cost by up to 21%; that is a known,
+# bounded, single-knob error rather than a per-row guess.
+#
+# ---------------------------------------------------------------------
+# WHERE THIS FILE LIVES  (there is exactly one copy of it)
+# ---------------------------------------------------------------------
+# Canonical path: src/customgpt_indexer/model_rates.yaml
+# Also reachable as: config/model_rates.yaml  (a SYMLINK to this file)
+#
+# It lives inside the package because `./src` is bind-mounted into every
+# container and `./config` is not: a price book that lives only in config/ is
+# inert at runtime, which is how a hand-copied duplicate ended up embedded in
+# models.py with a drift guard that skipped in the only environment where
+# tests run. One file, two paths, no drift. Edit it through either path.
+#
+# ---------------------------------------------------------------------
+# A RATE ROW PROVES ARITHMETIC, NOT AVAILABILITY  (added 2026-08-06)
+# ---------------------------------------------------------------------
+# The bake-off's integration gate found FOUR of nine arms naming Azure
+# deployments that return 404 DeploymentNotFound on this subscription —
+# including the INCUMBENT BASELINE, `azure:gpt-4o-mini`. Every one of them had
+# a verified, correct, freshly-dated rate row right here. Not one of those
+# rows was wrong. They were simply answering a different question.
+#
+#     `verified_on` on a row means: THIS PRICE IS WHAT THE VENDOR CHARGES.
+#     It has never meant: THIS REPO CAN CALL THIS MODEL.
+#
+# Those are independent facts and they fail independently. A priced-but-absent
+# model is the nastier of the two, because it passes every test in
+# `test_cost_rates.py` and then burns the run at the first API call — or, if a
+# caller swallows the error, publishes a crashed arm as a cheap one.
+#
+# So rows now carry a SECOND, separately-dated fact:
+#
+#   availability:
+#     status      live | deployment_not_found | not_probed
+#     probed_on   the date someone actually CALLED it (not a doc date)
+#     observed_model  what the API said it was, when it answered. This is the
+#                 only evidence that the id we send is the model we get.
+#     note        for anything not `live`, what that means for the arms.
+#
+# `price()` does not read this block and it cannot change a number — same
+# contract as `context:` and `deprecation:`. It exists so that "priced" can
+# never again be mistaken for "runnable".
+#
+# TO RE-PROBE (this is the exact command whose output produced the blocks
+# below; it makes one ~20-token call per model and costs well under a cent):
+#
+#   docker compose --profile dev run --rm -T dev python - <<'PY'
+#   import asyncio, json
+#   from customgpt_indexer.agent.providers import resolve_provider
+#   async def main():
+#       for mid in ["azure:gpt-4.1-mini", "azure:gpt-5.5", "azure:gpt-5-nano",
+#                   "openai:gpt-4o-mini", "openai:gpt-4.1", "openai:gpt-4.1-mini",
+#                   "openai:gpt-4.1-nano", "openai:gpt-5.4-nano",
+#                   "openai:gpt-5.6-luna", "gemini:gemini-2.5-flash-lite",
+#                   "gemini:gemini-3.1-flash-lite",
+#                   # OpenRouter (2026-08-07). NOTE json_mode=True below: two of
+#                   # these models are reachable and still unusable, and only a
+#                   # probe that asks for JSON the way the extract pass does can
+#                   # tell. See the OpenRouter section's `availability:` blocks.
+#                   "openrouter:qwen/qwen3.7-flash",
+#                   "openrouter:qwen/qwen3.5-flash-02-23",
+#                   "openrouter:deepseek/deepseek-v4-flash-0731",
+#                   "openrouter:inclusionai/ling-3.0-flash",
+#                   "openrouter:bytedance-seed/seed-1.6-flash",
+#                   "openrouter:qwen/qwen3-32b",
+#                   "openrouter:moonshotai/kimi-k2.6"]:
+#           try:
+#               p, bare = resolve_provider(mid)
+#               r = await p.complete(model=bare,
+#                                    system='return ONLY a JSON object {"ok": true}',
+#                                    user="ping", max_output_tokens=2000,
+#                                    json_mode=True)
+#               print(json.dumps({"id": mid, "live": True, "observed": r.model}))
+#           except Exception as e:
+#               print(json.dumps({"id": mid, "live": False, "err": f"{type(e).__name__}: {e}"[:160]}))
+#   asyncio.run(main())
+#   PY
+#
+# ---------------------------------------------------------------------
+# MAINTENANCE
+# ---------------------------------------------------------------------
+# Every row carries `source_url` and `verified_on`. `tests/test_cost_rates.py`
+# fails the build when any row's `verified_on` is more than 180 days old, so
+# this file cannot silently rot into the state loop.py was in.
+#
+# When you add a model: add a row here, do NOT add a fallback in code.
+# When you cannot verify a rate: add it to `unpriced` below with a reason.
+# Never invent a plausible number. That is the whole point of this file.
+# =====================================================================
+
+schema_version: 1
+verified_on: "2026-08-06"
+azure_billing_tier: global
+
+azure_tier_multipliers:
+  # Multiplier applied to `azure:*` base rows. See header.
+  global: 1.00
+  data_zone: 1.10
+  regional: 1.21
+
+models:
+
+  # ---------------- Azure OpenAI ----------------
+  # Base rows = OpenAI-direct list price (Azure Global == 1.00x; see header).
+  # Every row below was RE-verified 2026-08-06 for the bake-off, against both
+  # https://developers.openai.com/api/docs/pricing and the per-model page
+  # https://developers.openai.com/api/docs/models/<model>. Where the two
+  # disagreed, neither was taken on faith — see `known_gaps`.
+  #
+  # These rows are the azure: HALF of a mirrored pair. The openai: half is
+  # below. `tests/test_cost_rates.py::test_azure_and_openai_rows_agree` fails
+  # the build if a model exists in both namespaces at different numbers,
+  # because that would silently break the documented 1.00x assumption.
+
+  "azure:gpt-4o-mini":
+    # NOT DEPLOYED on this subscription. The rate is right; the deployment does
+    # not exist. This row is retained (rather than deleted) because it is the
+    # azure: half of a mirrored pair and the 1.00x Global assumption is checked
+    # against it — but NO ARM MAY NAME IT. The incumbent-baseline arm
+    # (a2-4o-mini) was pointed here and could not have made a single call;
+    # it now names `openai:gpt-4o-mini`, which was probed live.
+    in: 0.15
+    out: 0.60
+    cached_in: 0.075
+    batch_in: 0.075
+    batch_out: 0.30
+    context:
+      max_input_tokens: 128000
+      max_output_tokens: 16384
+      total_context_window: 128000
+    availability:
+      status: deployment_not_found
+      probed_on: "2026-08-06"
+      observed_model: null
+      note: >-
+        404 DeploymentNotFound from AZURE_OPENAI_MAIN_API. Use
+        openai:gpt-4o-mini instead — same numbers, live.
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "azure:gpt-4.1-nano":
+    # DEPRECATED — see `deprecation`. Kept as a priced row on purpose: the
+    # bake-off wants it as a price/context REFERENCE point, and deleting the
+    # row would make it unpriceable rather than unshippable. `config/arms.yaml`
+    # is where the "cannot ship" decision is enforced (arm a4-41nano,
+    # ship: false).
+    in: 0.10
+    out: 0.40
+    cached_in: 0.025
+    batch_in: 0.05
+    batch_out: 0.20
+    context:
+      max_input_tokens: 1047576
+      max_output_tokens: 32768
+      total_context_window: 1047576
+    deprecation:
+      deprecated_on: "2026-04-22"
+      shutdown_on: "2026-10-23"
+      replacement: "gpt-5.6-luna"
+      source_url: "https://developers.openai.com/api/docs/deprecations"
+      note: >-
+        Price/context reference only. CANNOT ship: the API stops serving it
+        2026-10-23. Any bake-off result for this model is a datapoint about
+        the price-performance frontier, never a production recommendation.
+    availability:
+      status: deployment_not_found
+      probed_on: "2026-08-06"
+      observed_model: null
+      note: >-
+        404 DeploymentNotFound. Doubly unusable here: not deployed AND
+        retiring. Arm a4-41nano now names openai:gpt-4.1-nano, which IS live
+        (and still ship: false for the retirement).
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "azure:gpt-4.1-mini":
+    # The extract model on the medium/high/xhigh tiers — i.e. the model that
+    # runs on almost every document this benchmark scores.
+    in: 0.40
+    out: 1.60
+    cached_in: 0.10
+    batch_in: 0.20
+    batch_out: 0.80
+    context:
+      max_input_tokens: 1047576
+      max_output_tokens: 32768
+      total_context_window: 1047576
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-4.1-mini-2025-04-14"
+      note: >-
+        One of only THREE Azure deployments that exist on this subscription
+        (with gpt-5.5 and gpt-5-nano). Extract half of the shipped-default
+        continuity arm a1-shipped-xhigh — the cost anchor everything else in
+        the bake-off is quoted against, which is why that arm stays on Azure.
+    source_url: "https://developers.openai.com/api/docs/models/gpt-4.1-mini"
+    verified_on: "2026-08-06"
+
+  "azure:gpt-4.1":
+    # NOT DEPLOYED on this subscription (404). Arm a0 was pointed here and
+    # could not have run; it now names openai:gpt-4.1, added below at the same
+    # numbers.
+    in: 2.00
+    out: 8.00
+    cached_in: 0.50
+    batch_in: 1.00
+    batch_out: 4.00
+    context:
+      max_input_tokens: 1047576
+      max_output_tokens: 32768
+      total_context_window: 1047576
+    availability:
+      status: deployment_not_found
+      probed_on: "2026-08-06"
+      observed_model: null
+      note: >-
+        404 DeploymentNotFound. Use openai:gpt-4.1 — same numbers, probed live.
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "azure:gpt-5-nano":
+    # Defect 2. Previously had NO row -> priced at the $2.50/$10.00 fallback,
+    # a 50x input / 25x OVERstatement. It is both extract and compose on the
+    # `low` tier and compose on `medium`.
+    #
+    # Bake-off 2026-08-06: this model is DEPRECATED (shutdown 2026-12-11) and
+    # nobody in this repo knew. It is the `low` tier outright and half of
+    # `medium`. That is a shipped default with ~4 months of life left; the
+    # `deprecation` block exists so the next reader cannot miss it.
+    in: 0.05
+    out: 0.40
+    cached_in: 0.005
+    batch_in: 0.025
+    batch_out: 0.20
+    context:
+      max_input_tokens: 272000
+      max_output_tokens: 128000
+      total_context_window: 400000
+    deprecation:
+      deprecated_on: "2026-06-11"
+      shutdown_on: "2026-12-11"
+      replacement: "gpt-5.6-luna"
+      source_url: "https://developers.openai.com/api/docs/deprecations"
+      note: >-
+        Still runnable and still the `low` cost tier, but it cannot be the
+        bake-off winner: the API stops serving it 2026-12-11.
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-5-nano-2025-08-07"
+      note: >-
+        Deployed. Routed by cost_tier `low`, which arm a3-5nano declares.
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "azure:gpt-5.4-nano":
+    # NOT DEPLOYED on this subscription (404). Arm a6-54nano was pointed here
+    # and could not have run; it now names openai:gpt-5.4-nano.
+    in: 0.20
+    out: 1.25
+    cached_in: 0.02
+    batch_in: 0.10
+    batch_out: 0.625
+    context:
+      max_input_tokens: 272000
+      max_output_tokens: 128000
+      total_context_window: 400000
+    availability:
+      status: deployment_not_found
+      probed_on: "2026-08-06"
+      observed_model: null
+      note: >-
+        404 DeploymentNotFound. Use openai:gpt-5.4-nano — same numbers, and
+        probed live (observed gpt-5.4-nano-2026-03-17).
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "azure:gpt-5.5":
+    # Defect 1. CONTEXT-TIERED. Selected by total input tokens of the call.
+    # The old placeholder (1.50/12.00) understated input 3.33x and output 2.5x
+    # on the SHIPPED DEFAULT tier.
+    #
+    # Bake-off correction, 2026-08-06: the Stage 0 comment here claimed "no
+    # cached_in published for the tiered SKUs". That was WRONG — both the
+    # pricing page and the gpt-5.5 model page publish a cached-input rate
+    # ($0.50 short / $1.00 long), and omitting it made the pricer charge
+    # cached tokens at the FULL $5.00 input rate: a silent 10x over-charge on
+    # every cache hit against the shipped default compose model. Added.
+    #
+    # BATCH is still deliberately omitted. The published batch rate ($2.50 /
+    # $15.00) is quoted only for the <272K row, and `price()` reads
+    # `batch_in`/`batch_out` from the ROW, not from the selected tier — a
+    # row-level batch rate would therefore under-charge every >272K batch call
+    # by 2x. `price(batch=True)` raising for this model is the correct, loud
+    # outcome until the pricer grows per-tier batch. See `known_gaps`.
+    #
+    # The long-context tier is not a separate SKU: OpenAI documents it as
+    # "prompts with >272K input tokens are priced at 2x input and 1.5x output
+    # for the full request". 5.00*2=10.00, 30.00*1.5=45.00, 0.50*2=1.00 —
+    # the tier rows below are that rule pre-multiplied, not independent data.
+    context_tiers:
+      - max_input_tokens: 272000
+        in: 5.00
+        out: 30.00
+        cached_in: 0.50
+      - max_input_tokens: null
+        in: 10.00
+        out: 45.00
+        cached_in: 1.00
+    context:
+      # NOT the price boundary above. gpt-5.5 accepts 1.05M input tokens; the
+      # 272,000 in `context_tiers` is where the rate doubles, nothing else.
+      max_input_tokens: 1050000
+      max_output_tokens: 128000
+      total_context_window: 1050000
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-5.5-2026-04-24"
+      note: >-
+        Deployed. Compose half of the shipped default (.env
+        DEFAULT_COST_TIER=xhigh) and of arm a1-shipped-xhigh. This is what
+        production runs today, which is why a1 stays on Azure while every
+        other arm moved to openai:.
+    source_url: "https://developers.openai.com/api/docs/models/gpt-5.5"
+    verified_on: "2026-08-06"
+
+  # ---------------- OpenAI direct ----------------
+  # Added 2026-08-06 for the bake-off. `price()` RAISES on a missing row, so
+  # until now every one of these arms was un-runnable by construction — which
+  # is the design working, not a bug.
+  #
+  # Every number below was read off https://developers.openai.com/api/docs/pricing
+  # AND cross-checked against the per-model page on the same day. Rows that a
+  # mirrored azure: row also has are byte-identical by the 1.00x assumption
+  # (test_azure_and_openai_rows_agree enforces it).
+
+  "openai:gpt-4o-mini":
+    # The INCUMBENT, and as of 2026-08-06 the ONLY id by which this repo can
+    # actually reach it: `azure:gpt-4o-mini` is 404 DeploymentNotFound. Arm
+    # a2-4o-mini names this row. The whole bake-off premise ("gpt-4o-mini is
+    # the worst of the cheap tier") is unfalsifiable without it.
+    in: 0.15
+    out: 0.60
+    cached_in: 0.075
+    batch_in: 0.075
+    batch_out: 0.30
+    context:
+      max_input_tokens: 128000
+      max_output_tokens: 16384
+      total_context_window: 128000
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-4o-mini-2024-07-18"
+      note: >-
+        Live on OPENAI_API_KEY. The observed snapshot is the important part:
+        the id we send resolves to gpt-4o-mini-2024-07-18, so "the incumbent"
+        is a specific, recorded model rather than a moving alias.
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "openai:gpt-4.1-mini":
+    # ADDED 2026-08-06 (B2). Mirror of azure:gpt-4.1-mini — byte-identical
+    # rates by the 1.00x Global assumption, enforced by
+    # test_azure_and_openai_rows_agree. Exists because arm a0 needs an
+    # extract model on the SAME provider as its compose model (openai:gpt-4.1,
+    # below); a hybrid azure-extract/openai-compose arm would attribute any
+    # difference to the model when it could be the endpoint.
+    in: 0.40
+    out: 1.60
+    cached_in: 0.10
+    batch_in: 0.20
+    batch_out: 0.80
+    context:
+      max_input_tokens: 1047576
+      max_output_tokens: 32768
+      total_context_window: 1047576
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-4.1-mini-2025-04-14"
+      note: >-
+        Same snapshot the Azure deployment reports (gpt-4.1-mini-2025-04-14),
+        which is the evidence that a0-on-OpenAI is comparable to the v0.3
+        Azure scorecards rather than merely similarly named.
+    source_url: "https://developers.openai.com/api/docs/models/gpt-4.1-mini"
+    verified_on: "2026-08-06"
+
+  "openai:gpt-4.1":
+    # ADDED 2026-08-06 (B2). Arm a0's compose model. `azure:gpt-4.1` is
+    # priced here but 404s on this subscription, so a0 could not have made a
+    # call; this row is what makes it runnable.
+    #
+    # NOT copied from the azure row on faith. Fetched 2026-08-06 from
+    # https://developers.openai.com/api/docs/pricing  -> input $2.00,
+    # cached input $0.50, output $8.00, batch $1.00 / $4.00
+    # and cross-checked against
+    # https://developers.openai.com/api/docs/models/gpt-4.1 -> "Input | $2",
+    # "Cached input | $0.5", "Output | $8", "1,047,576 context window",
+    # "32,768 max output tokens", no deprecation or shutdown date listed.
+    # The two pages agree, and they agree with the existing azure:gpt-4.1 row.
+    in: 2.00
+    out: 8.00
+    cached_in: 0.50
+    batch_in: 1.00
+    batch_out: 4.00
+    context:
+      max_input_tokens: 1047576
+      max_output_tokens: 32768
+      total_context_window: 1047576
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-4.1-2025-04-14"
+      note: >-
+        Live on OPENAI_API_KEY (the azure: twin is not). No deprecation notice
+        on the model page as of this date, so a0 remains ship: true.
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "openai:gpt-4.1-nano":
+    # REFERENCE ONLY — shutdown 2026-10-23. See the azure: twin.
+    in: 0.10
+    out: 0.40
+    cached_in: 0.025
+    batch_in: 0.05
+    batch_out: 0.20
+    context:
+      max_input_tokens: 1047576
+      max_output_tokens: 32768
+      total_context_window: 1047576
+    deprecation:
+      deprecated_on: "2026-04-22"
+      shutdown_on: "2026-10-23"
+      replacement: "gpt-5.6-luna"
+      source_url: "https://developers.openai.com/api/docs/deprecations"
+      note: >-
+        Price/context reference only. CANNOT ship: the API stops serving it
+        2026-10-23.
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-4.1-nano-2025-04-14"
+      note: >-
+        Live TODAY on OPENAI_API_KEY (the azure: twin 404s), which is what
+        makes arm a4-41nano runnable as a price/context reference. Being live
+        does not make it shippable — see `deprecation`; a4 stays ship: false.
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "openai:gpt-5-nano":
+    in: 0.05
+    out: 0.40
+    cached_in: 0.005
+    batch_in: 0.025
+    batch_out: 0.20
+    context:
+      max_input_tokens: 272000
+      max_output_tokens: 128000
+      total_context_window: 400000
+    deprecation:
+      deprecated_on: "2026-06-11"
+      shutdown_on: "2026-12-11"
+      replacement: "gpt-5.6-luna"
+      source_url: "https://developers.openai.com/api/docs/deprecations"
+      note: >-
+        Runnable, but retiring 2026-12-11 — cannot be a production answer.
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-5-nano-2025-08-07"
+      note: >-
+        Probed alongside the arm models. Same snapshot the Azure deployment
+        reports. No arm names it (a3-5nano stays on azure: to keep the `low`
+        cost-tier routing path).
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "openai:gpt-5-mini":
+    in: 0.25
+    out: 2.00
+    cached_in: 0.025
+    batch_in: 0.125
+    batch_out: 1.00
+    context:
+      max_input_tokens: 272000
+      max_output_tokens: 128000
+      total_context_window: 400000
+    deprecation:
+      deprecated_on: "2026-06-11"
+      shutdown_on: "2026-12-11"
+      replacement: "gpt-5.6-terra"
+      source_url: "https://developers.openai.com/api/docs/deprecations"
+      note: >-
+        Not requested as deprecated by the bake-off brief, but the
+        deprecations page lists it alongside gpt-5-nano. Retiring 2026-12-11.
+    availability:
+      status: not_probed
+      probed_on: null
+      observed_model: null
+      note: >-
+        NOT PROBED. No arm names this model, so nobody has called it from
+        this repo. Priced, therefore possibly reachable — but "priced" is
+        not evidence of that (see the header). Probe before pointing an arm
+        here.
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "openai:gpt-5.4-nano":
+    in: 0.20
+    out: 1.25
+    cached_in: 0.02
+    batch_in: 0.10
+    batch_out: 0.625
+    context:
+      max_input_tokens: 272000
+      max_output_tokens: 128000
+      total_context_window: 400000
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-5.4-nano-2026-03-17"
+      note: >-
+        Arm a6-54nano's model, moved here from azure:gpt-5.4-nano (404).
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "openai:gpt-5.5":
+    # Mirror of azure:gpt-5.5 — same numbers, same 272,000 price boundary,
+    # same deliberate batch omission. The >272K tier IS published for
+    # openai: direct (the brief asked us to verify before adding it: verified
+    # on the gpt-5.5 model page, "prompts with >272K input tokens are priced
+    # at 2x input and 1.5x output"), so it is not Azure-only.
+    context_tiers:
+      - max_input_tokens: 272000
+        in: 5.00
+        out: 30.00
+        cached_in: 0.50
+      - max_input_tokens: null
+        in: 10.00
+        out: 45.00
+        cached_in: 1.00
+    context:
+      max_input_tokens: 1050000
+      max_output_tokens: 128000
+      total_context_window: 1050000
+    availability:
+      status: not_probed
+      probed_on: null
+      observed_model: null
+      note: >-
+        NOT PROBED. No arm names this model, so nobody has called it from
+        this repo. Priced, therefore possibly reachable — but "priced" is
+        not evidence of that (see the header). Probe before pointing an arm
+        here.
+    source_url: "https://developers.openai.com/api/docs/models/gpt-5.5"
+    verified_on: "2026-08-06"
+
+  # ---- GPT-5.6 family ----
+  # All three share one long-context rule, quoted verbatim from every one of
+  # their model pages:
+  #   "Prompts with >272K input tokens are priced at 2x input and 1.5x output
+  #    for the full request."
+  # and one context envelope: 922,000 max input / 128,000 max output /
+  # 1,050,000 total. The tier rows below are that rule applied to each base
+  # rate. Batch rates ARE published (luna 0.10/0.60, terra 1.00/6.00, sol
+  # 2.50/15.00) but are OMITTED for the same reason as gpt-5.5: `price()`
+  # cannot express a per-tier batch rate, and a row-level one would
+  # under-charge long-context batch calls 2x.
+
+  "openai:gpt-5.6-luna":
+    # THE BAKE-OFF CANDIDATE. $0.20/$1.20 puts it between
+    # gemini-2.5-flash-lite (0.10/0.40) and gemini-3.1-flash-lite
+    # (0.25/1.50) on input, and CHEAPER than 3.1-flash-lite on both axes.
+    #
+    # CONFLICT WITH THE BRIEF (resolved in favour of the page): the brief
+    # gave luna as FLAT 0.20/1.20. It is not flat — it is context-tiered
+    # exactly like gpt-5.5, doubling to 0.40/1.80 above 272K input tokens.
+    # Shipping it flat would have understated long-document cost by 2x on
+    # precisely the documents luna's 922K window exists to handle.
+    context_tiers:
+      - max_input_tokens: 272000
+        in: 0.20
+        out: 1.20
+        cached_in: 0.02
+      - max_input_tokens: null
+        in: 0.40
+        out: 1.80
+        cached_in: 0.04
+    context:
+      max_input_tokens: 922000
+      max_output_tokens: 128000
+      total_context_window: 1050000
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gpt-5.6-luna"
+      note: >-
+        Live on OPENAI_API_KEY. NOTE the API returns the bare alias
+        "gpt-5.6-luna" with no date suffix, unlike every 4.x/5.0 model above —
+        so for THIS model the observed id is not evidence of a pinned
+        snapshot. Azure availability remains unverified (see known_gaps);
+        there is deliberately no azure:gpt-5.6-luna row to fall back on.
+    source_url: "https://developers.openai.com/api/docs/models/gpt-5.6-luna"
+    verified_on: "2026-08-06"
+
+  "openai:gpt-5.6-terra":
+    context_tiers:
+      - max_input_tokens: 272000
+        in: 2.00
+        out: 12.00
+        cached_in: 0.20
+      - max_input_tokens: null
+        in: 4.00
+        out: 18.00
+        cached_in: 0.40
+    context:
+      max_input_tokens: 922000
+      max_output_tokens: 128000
+      total_context_window: 1050000
+    availability:
+      status: not_probed
+      probed_on: null
+      observed_model: null
+      note: >-
+        NOT PROBED. No arm names this model, so nobody has called it from
+        this repo. Priced, therefore possibly reachable — but "priced" is
+        not evidence of that (see the header). Probe before pointing an arm
+        here.
+    source_url: "https://developers.openai.com/api/docs/models/gpt-5.6-terra"
+    verified_on: "2026-08-06"
+
+  "openai:gpt-5.6-sol":
+    # The brief said the "2x for extended contexts" boundary was NOT
+    # confirmed and told us to omit `context_tiers` rather than invent one.
+    # It is now confirmed: the gpt-5.6-sol model page states the threshold
+    # verbatim as >272K input tokens, 2x input / 1.5x output. So the tier is
+    # SOURCED, not invented, and is included. (5.00*2=10.00, 30.00*1.5=45.00,
+    # 0.50*2=1.00.) Had it stayed unconfirmed the row would have carried the
+    # short-context rate plus a known_gap, never a guessed boundary.
+    context_tiers:
+      - max_input_tokens: 272000
+        in: 5.00
+        out: 30.00
+        cached_in: 0.50
+      - max_input_tokens: null
+        in: 10.00
+        out: 45.00
+        cached_in: 1.00
+    context:
+      max_input_tokens: 922000
+      max_output_tokens: 128000
+      total_context_window: 1050000
+    availability:
+      status: not_probed
+      probed_on: null
+      observed_model: null
+      note: >-
+        NOT PROBED. No arm names this model, so nobody has called it from
+        this repo. Priced, therefore possibly reachable — but "priced" is
+        not evidence of that (see the header). Probe before pointing an arm
+        here.
+    source_url: "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
+    verified_on: "2026-08-06"
+
+  # ---------------- Google Gemini ----------------
+  # Both rows re-verified 2026-08-06 against the live paid-tier table.
+  #
+  # `cached_in` IS DELIBERATELY OMITTED FOR BOTH, and this is the one place in
+  # this file where omitting a published number is the honest choice. The
+  # brief asked us to confirm gemini-2.5-flash-lite has no published cached
+  # rate. It does have one — but it is NOT the same billing object as
+  # OpenAI's:
+  #
+  #   * OpenAI `cached_in` is an IMPLICIT prompt cache. You pay a discounted
+  #     per-token read rate and nothing else. One number, fully captured.
+  #   * Gemini's discount ($0.01/1M for 2.5-flash-lite, $0.025/1M for
+  #     3.1-flash-lite, text/image/video) requires EXPLICIT context caching,
+  #     which additionally bills STORAGE at $1.00 per 1M tokens per hour.
+  #     The ledger has no storage dimension and no cache-lifetime input, so
+  #     wiring that read rate into `cached_in` would apply a 10x-40x discount
+  #     while dropping the storage leg entirely — a silent UNDER-charge.
+  #
+  # Omitting it makes `price()` charge cached tokens at the FULL input rate
+  # and stamp `cached@full-input-rate(no-published-cached-rate)` into
+  # rate_source: a visible over-estimate rather than an invisible under-one.
+  # The published numbers are recorded below as non-rate documentation so the
+  # next person does not have to re-derive this. `price()` never reads them.
+  #
+  # Immaterial in practice for the bake-off: the indexer sends a fresh body
+  # per document and reuses no prefix, so cached_tokens is 0 on these calls.
+
+  "gemini:gemini-2.5-flash-lite":
+    in: 0.10
+    out: 0.40
+    batch_in: 0.05
+    batch_out: 0.20
+    explicit_context_cache_not_modelled:
+      read_per_1m_text: 0.01
+      storage_per_1m_per_hour: 1.00
+      why_omitted: >-
+        Requires explicit context caching and carries an hourly storage leg
+        the ledger cannot express. See the block comment above. NOT a rate —
+        price() does not read this key.
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gemini-2.5-flash-lite"
+      note: "Live on GEMINI_API_KEY. Arm a7-gemini25fl."
+    source_url: "https://ai.google.dev/gemini-api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  "gemini:gemini-3.1-flash-lite":
+    # Priced ABOVE openai:gpt-5.6-luna on both axes (0.25 vs 0.20 input,
+    # 1.50 vs 1.20 output) — which is the finding that made this bake-off
+    # worth running.
+    in: 0.25
+    out: 1.50
+    batch_in: 0.125
+    batch_out: 0.75
+    explicit_context_cache_not_modelled:
+      read_per_1m_text: 0.025
+      storage_per_1m_per_hour: 1.00
+      why_omitted: >-
+        Same reason as gemini-2.5-flash-lite. NOT a rate.
+    availability:
+      status: live
+      probed_on: "2026-08-06"
+      observed_model: "gemini-3.1-flash-lite"
+      note: "Live on GEMINI_API_KEY. Arm a8-gemini31fl."
+    source_url: "https://ai.google.dev/gemini-api/docs/pricing"
+    verified_on: "2026-08-06"
+
+  # ---------------- OpenRouter (the Chinese-lab tier) ----------------
+  #
+  # Added 2026-08-07. Every row below was read from the LIVE endpoint
+  # `GET https://openrouter.ai/api/v1/models` on that date, and every one was
+  # additionally cross-checked against `GET /models/<id>/endpoints`, which is
+  # where the interesting problem is.
+  #
+  # OPENROUTER IS A BROKER, AND ITS CATALOGUE PRICE IS A FLOOR
+  # ---------------------------------------------------------
+  # `/models` publishes ONE price per model. That price is the price of the
+  # model's CHEAPEST endpoint. A request with no routing preference may be
+  # served by any healthy endpoint, and the spread is not cosmetic:
+  #
+  #   inclusionai/ling-3.0-flash    Novita   0.021/0.063  <- catalogue
+  #                                 DeepInfra 0.075/0.220     3.6x / 3.5x
+  #   qwen/qwen3-32b                SiliconFlow 0.14/0.57 <- pinned (NOT the
+  #                                 Groq      0.29/0.59       catalogue's
+  #                                                           cheapest; see
+  #                                                           the row) 2.1x/1.0x
+  #   deepseek/deepseek-v4-flash    DeepInfra 0.09/0.18   <- catalogue
+  #                                 Phala     0.20/0.40       2.2x / 2.2x
+  #   moonshotai/kimi-k2.6          Baidu     0.5795/2.44 <- catalogue
+  #                                 Together  1.20/4.50       2.1x / 1.8x
+  #
+  # `price()` is keyed on the model id and has no provider dimension, and it
+  # should not grow one: the fix belongs at the REQUEST, not at the pricer.
+  # So `agent/providers/openrouter.py` sends
+  # `provider: {"only": [<tag>], "allow_fallbacks": false}` on every call and
+  # RAISES if the response says a different endpoint answered. Each row below
+  # therefore carries a `route:` block naming the endpoint whose published
+  # rate the `in`/`out` numbers are, and `tests/test_openrouter_provider.py`
+  # fails the build if that block and `PINNED_ROUTES` disagree.
+  #
+  #   `route:` is NOT a rate and `price()` never reads it — same contract as
+  #   `context:`, `deprecation:` and `availability:`. It is the attribution
+  #   without which the number above it is a lower bound, not a cost.
+  #
+  # CONTEXT-TIERED ROWS
+  # -------------------
+  # Two of these price by prompt size (OpenRouter calls it `pricing.overrides`
+  # with `min_prompt_tokens`, a LOWER bound; `context_tiers` here uses
+  # `max_input_tokens`, an INCLUSIVE UPPER bound, so a 32,000 lower bound
+  # becomes a 31,999 upper bound on the tier below it). Quoting either model
+  # at its headline rate on a document that crosses the boundary understates
+  # it by 3.3x (qwen3.7-flash) or 2.7x on output (seed-1.6-flash).
+  #
+  # PROMOTIONAL DISCOUNTS
+  # ---------------------
+  # Two pinned endpoints carry a `discount` field, i.e. the rate is a
+  # time-limited promotion rather than list price. Recorded per row as
+  # `route.promotional_discount`. Priced as charged (that is what the run will
+  # cost), flagged because a bake-off WINNER whose margin depends on a promo
+  # is a different recommendation from one that does not.
+
+  "openrouter:qwen/qwen3.7-flash":
+    # CONTEXT-TIERED. The headline 0.03/0.13 holds only below 32,000 prompt
+    # tokens. Typical ingested documents sit below that, so
+    # the extract pass normally sits in the bottom tier — but init.md compose
+    # prompts and any long document cross it, and at that point this model is
+    # 3.3x its headline input rate.
+    context_tiers:
+      - max_input_tokens: 31999      # OpenRouter override boundary: >=32000
+        in: 0.03
+        out: 0.13
+        cached_in: 0.006
+      - max_input_tokens: 255999     # OpenRouter override boundary: >=256000
+        in: 0.10
+        out: 0.40
+        cached_in: 0.02
+      - max_input_tokens: null
+        in: 0.20
+        out: 0.80
+        cached_in: 0.04
+    context:
+      # From the PINNED endpoint, not the catalogue maximum.
+      max_input_tokens: 1000000
+      max_output_tokens: 65536
+      total_context_window: 1000000
+    route:
+      pinned_tag: alibaba
+      pinned_provider: Alibaba
+      endpoints_seen: 1
+      promotional_discount: 0
+      note: >-
+        Alibaba is the only endpoint, so the pin is documentation rather than
+        a choice today. Pinned regardless: "one route" is not a stable
+        property, and the day a second appears is the day an unpinned arm
+        starts quoting the wrong rate.
+    availability:
+      status: live
+      probed_on: "2026-08-07"
+      observed_model: "qwen/qwen3.7-flash"
+      note: >-
+        Live, JSON mode works, route confirmed as Alibaba. CAVEAT: reasoning
+        is ON BY DEFAULT for this model (`reasoning.default_enabled: true`) —
+        a trivial probe spent 194 of 203 completion tokens on reasoning. Those
+        tokens bill at the output rate, so its effective cost per document
+        will run well above a naive tokens-of-answer estimate. Arm a9.
+    source_url: "https://openrouter.ai/api/v1/models"
+    verified_on: "2026-08-07"
+
+  "openrouter:qwen/qwen3.5-flash-02-23":
+    # PRICED BUT NOT USABLE BY THIS PIPELINE — see `availability`. The rate is
+    # right and was read from the live endpoint; the model's JSON mode is
+    # broken on its only route. Kept as a priced row so the refusal is a
+    # documented finding with a number attached rather than an absence.
+    in: 0.065
+    out: 0.26
+    context:
+      max_input_tokens: 1000000
+      max_output_tokens: 65536
+      total_context_window: 1000000
+    route:
+      pinned_tag: alibaba/fp8
+      pinned_provider: Alibaba
+      endpoints_seen: 1
+      promotional_discount: 0
+    availability:
+      status: json_mode_broken
+      probed_on: "2026-08-07"
+      observed_model: "qwen/qwen3.5-flash-02-23"
+      note: >-
+        REACHABLE, ANSWERS, AND CANNOT BE USED. With
+        `response_format={"type":"json_object"}` this model returns the string
+        `-1.0000000000000002e+308` — a bare float, not an object — for every
+        prompt tried, 5/5 attempts across two different system prompts and two
+        different user messages, finish_reason "stop", full billing. Without
+        json_mode it answers normally (and dumps its raw chain of thought into
+        `content`). The extract pass requires a JSON OBJECT, so this model
+        would produce a parse failure on every document while charging for it.
+        Only one endpoint exists (Alibaba fp8), so there is no other route to
+        try. NO ARM NAMES THIS MODEL. This is a third failure mode alongside
+        "priced but not deployed": priced, deployed, answering, and wrong.
+    source_url: "https://openrouter.ai/api/v1/models"
+    verified_on: "2026-08-07"
+
+  "openrouter:deepseek/deepseek-v4-flash-0731":
+    in: 0.09
+    out: 0.18
+    cached_in: 0.018
+    context:
+      max_input_tokens: 1048576
+      max_output_tokens: 65536
+      total_context_window: 1048576
+    route:
+      pinned_tag: deepinfra/fp4
+      pinned_provider: DeepInfra
+      endpoints_seen: 24
+      promotional_discount: 0
+      note: >-
+        24 endpoints spanning 0.09/0.18 to 0.20/0.40. DeepInfra is both the
+        cheapest AND a full-1,048,576-window route, so the pin costs no
+        capability. Note the quantization: fp4.
+    availability:
+      status: live
+      probed_on: "2026-08-07"
+      observed_model: "deepseek/deepseek-v4-flash-0731"
+      note: "Live, JSON mode works, route confirmed as DeepInfra. Arm a10."
+    source_url: "https://openrouter.ai/api/v1/models"
+    verified_on: "2026-08-07"
+
+  "openrouter:inclusionai/ling-3.0-flash":
+    # PRICED BUT NOT USABLE BY THIS PIPELINE — see `availability`. Cheapest
+    # row in the entire book at 0.021/0.063 (a third of gpt-5-nano's input
+    # rate), which is exactly why the refusal needs to be written down: the
+    # next person to read that number will want to know why no arm uses it.
+    in: 0.021
+    out: 0.063
+    cached_in: 0.0042
+    context:
+      max_input_tokens: 262144
+      max_output_tokens: 32768
+      total_context_window: 262144
+    route:
+      pinned_tag: novita
+      pinned_provider: Novita
+      endpoints_seen: 2
+      promotional_discount: 0.65
+      note: >-
+        Novita 0.021/0.063 vs DeepInfra 0.075/0.220 — a 3.6x input spread on
+        a two-endpoint model, the sharpest reason in this section for pinning.
+        The Novita rate additionally carries a 65% PROMOTIONAL DISCOUNT, so
+        list price on that route is nearer 0.06/0.18 whenever the promotion
+        ends.
+    availability:
+      status: json_mode_unsupported
+      probed_on: "2026-08-07"
+      observed_model: null
+      note: >-
+        HTTP 400 from the upstream on any request carrying
+        `response_format={"type":"json_object"}`: "model:
+        inclusionai/ling-3.0-flash does not support feature:
+        structured-outputs". Confirmed structurally, not just empirically —
+        `response_format` is absent from `supported_parameters` on BOTH
+        endpoints (Novita and DeepInfra), so there is no route that supports
+        it. The extract pass calls with json_mode=True, so this model cannot
+        run the pipeline at all. It fails loudly at the first call rather than
+        silently returning prose, which is the good version of this problem.
+        NO ARM NAMES THIS MODEL.
+    source_url: "https://openrouter.ai/api/v1/models"
+    verified_on: "2026-08-07"
+
+  "openrouter:bytedance-seed/seed-1.6-flash":
+    # CONTEXT-TIERED at 128,000 prompt tokens. Output more than DOUBLES above
+    # the boundary (0.30 -> 0.80) while input rises only 33%, which is an
+    # unusual shape and worth not flattening into an average.
+    context_tiers:
+      - max_input_tokens: 127999     # OpenRouter override boundary: >=128000
+        in: 0.075
+        out: 0.30
+      - max_input_tokens: null
+        in: 0.10
+        out: 0.80
+    context:
+      max_input_tokens: 262144
+      max_output_tokens: 32768
+      total_context_window: 262144
+    route:
+      pinned_tag: seed/fp8
+      pinned_provider: Seed
+      endpoints_seen: 1
+      promotional_discount: 0
+      note: "Single endpoint, ByteDance's own (Seed), fp8."
+    availability:
+      status: live
+      probed_on: "2026-08-07"
+      observed_model: "bytedance-seed/seed-1.6-flash"
+      note: "Live, JSON mode works, route confirmed as Seed. Arm a11."
+    source_url: "https://openrouter.ai/api/v1/models"
+    verified_on: "2026-08-07"
+
+  "openrouter:qwen/qwen3-32b":
+    # READ `context:` BEFORE QUOTING THIS ROW.
+    #
+    # REPINNED 2026-08-10: DeepInfra -> SiliconFlow. The rate went UP, twice,
+    # on purpose. The first repin (to Alibaba) was WRONG and is recorded here
+    # rather than quietly overwritten, because the way it was wrong is the
+    # most useful thing in this row.
+    #
+    # The catalogue advertises 131,072 tokens and 0.08/0.28. Those two facts
+    # come from DIFFERENT ENDPOINTS and are never true together. All five,
+    # re-probed 2026-08-10 via GET /models/qwen/qwen3-32b/endpoints:
+    #   DeepInfra   0.08 /0.28    window  40,960   max_out  16,384
+    #   Nebius      0.10 /0.30    window  40,960   max_out  (none)
+    #   Alibaba     0.104/0.416   window 131,072   max_out   8,192   DEAD
+    #   SiliconFlow 0.14 /0.57    window 131,072   max_out 131,072  <- this row
+    #   Groq        0.29 /0.59    window 131,072   max_out  40,960
+    #
+    # WHY THE MORE EXPENSIVE ROUTE. Rev 1 pinned DeepInfra because 0.08/0.28
+    # was the rate the bake-off brief specified, and recorded the honest
+    # 40,960 window beside it. The honesty was real and insufficient: on the
+    # cn1 run that window 400'd two of the sixteen documents
+    # (gutenberg_alice_excerpt at 49,491 tokens and
+    # wikipedia_table_of_contents_layout at 45,816), so a12's 0.8393 was a
+    # mean over the 13 documents it had SELF-SELECTED by failing on the two
+    # longest. Every other arm was scored on 16. A price that is only
+    # available on a subset of the corpus is not this arm's price, and a12 —
+    # whose entire job is to be the price-comparable GENERATION CONTROL — is
+    # the last arm that can afford an incomparable denominator.
+    #
+    # WHY NOT ALIBABA, THE CHEAPER 131,072 ROUTE. Because it does not work,
+    # and it fails SILENTLY. A json_mode request to alibaba/fp8 returns HTTP
+    # 200 carrying: text "", tokens_in 0, tokens_out 0, finish_reason null,
+    # no `provider` field, no `usage` block, no `cost`. Nothing raises. The
+    # pipeline wrapped frontmatter around the nothing and EVERY document came
+    # back empty; only the CN1 empty-artefact gate caught it, as 5 error rows
+    # before the run was killed.
+    #
+    # The lesson is one level past this file's founding one. `A RATE ROW
+    # PROVES ARITHMETIC, NOT AVAILABILITY` — and now: AN ENDPOINT THAT
+    # ANSWERS IS NOT AN ENDPOINT THAT WORKS. The pin was made on the strength
+    # of a 20-token ping that "succeeded", which established only that no
+    # exception was raised. Probe for CONTENT — non-empty text, a usage block,
+    # a finish_reason — never for the absence of an error. This is the same
+    # failure mode as ling-3.0-flash and qwen3.5-flash (see `known_gaps`),
+    # except those at least 400'd or returned a wrong TYPE; this one returns
+    # a well-formed nothing.
+    #
+    # SiliconFlow is therefore the cheapest route that serves 131,072 tokens
+    # AND returns content. At 0.14/0.57 it is just above the a2 incumbent
+    # gpt-4o-mini on input (0.15/0.60) and below it on output, so a12 stays a
+    # fair price-comparable control. Its max_output of 131,072 also retires
+    # the output-cap question: Compose asks for `init_md_token_cap + 2048` =
+    # 10,240, far inside it.
+    in: 0.14
+    out: 0.57
+    context:
+      max_input_tokens: 131072
+      max_output_tokens: 131072
+      total_context_window: 131072
+    route:
+      pinned_tag: siliconflow/fp8
+      pinned_provider: SiliconFlow
+      endpoints_seen: 5
+      promotional_discount: 0
+      note: >-
+        The cheapest endpoint that serves the full 131,072 window AND
+        returns content. NOT the cheapest overall: DeepInfra's 0.08/0.28
+        serves only 40,960, which 400'd 2 of the 16 corpus documents on the
+        cn1 run; Alibaba's 0.104/0.416 serves 131,072 but returns an empty
+        200 with no usage block on every json_mode call. Verified by a
+        content probe, not a ping.
+    availability:
+      status: live
+      probed_on: "2026-08-10"
+      observed_model: "qwen/qwen3-32b"
+      note: >-
+        Live and USEFUL, verified by content: a json_mode request returned
+        2,039 in / 506 out, finish_reason "stop", a real JSON body and a
+        reported usage.cost. Arm a12.
+    source_url: "https://openrouter.ai/api/v1/models"
+    verified_on: "2026-08-10"
+
+  "openrouter:moonshotai/kimi-k2.6":
+    # 0.5795, NOT 0.58 — the live endpoint's number to four significant
+    # figures, kept verbatim rather than rounded. The rounding is immaterial
+    # in dollars (0.09% on input) and material in provenance: a rounded rate
+    # is a rate somebody typed, and this file's whole contract is that every
+    # number in it was read.
+    in: 0.5795
+    out: 2.44
+    cached_in: 0.0976
+    context:
+      max_input_tokens: 262144
+      max_output_tokens: 262144
+      total_context_window: 262144
+    route:
+      pinned_tag: baidu/fp4
+      pinned_provider: Baidu
+      endpoints_seen: 23
+      promotional_discount: 0.39
+      note: >-
+        23 endpoints, 0.5795/2.44 (Baidu) to 1.20/4.50 (Together) — pinning is
+        worth up to 2.1x here. The Baidu rate carries a 39% PROMOTIONAL
+        DISCOUNT; the next cheapest non-promotional route is Chutes at
+        0.58/3.40, i.e. output is 39% higher off-promo. A recommendation that
+        depends on this model's cost must state that.
+    availability:
+      status: live
+      probed_on: "2026-08-07"
+      observed_model: "moonshotai/kimi-k2.6"
+      note: >-
+        Live, JSON mode works, route confirmed as Baidu. By far the dearest
+        row in this section — 27x ling's input rate and 2.9x gpt-5.6-luna's —
+        so it is the section's quality ceiling, not a cost candidate. Arm a13.
+    source_url: "https://openrouter.ai/api/v1/models"
+    verified_on: "2026-08-07"
+
+  # ---------------- Anthropic ----------------
+  # Used by the cross-model judge and (optionally) by the classify pass when
+  # CLASSIFY_PROVIDER=anthropic.
+
+  "anthropic:claude-sonnet-4-5-20250929":
+    # Standard-context rates. Anthropic publishes cache WRITE (1.25x/2x) and
+    # cache HIT (0.1x) separately; `cached_in` below is the cache-HIT rate.
+    # Cache-write premium is NOT modelled — see `known_gaps`.
+    in: 3.00
+    out: 15.00
+    cached_in: 0.30
+    batch_in: 1.50
+    batch_out: 7.50
+    availability:
+      status: not_probed
+      probed_on: null
+      observed_model: null
+      note: >-
+        NOT PROBED. No arm names this model, so nobody has called it from
+        this repo. Priced, therefore possibly reachable — but "priced" is
+        not evidence of that (see the header). Probe before pointing an arm
+        here.
+    source_url: "https://platform.claude.com/docs/en/docs/about-claude/pricing"
+    verified_on: "2026-08-05"
+
+# ---------------------------------------------------------------------
+# DELIBERATELY UNPRICED
+# ---------------------------------------------------------------------
+# Models that ARE referenced by this repo's config but whose rate we could not
+# verify. They get no rate row: `price()` raises for them, and the pipeline
+# records cost_usd: null / cost_confidence: "unpriced" instead of a guess.
+# Listing them here is what keeps the coverage test honest — the test asserts
+# every referenced model is either priced OR explicitly acknowledged here with
+# a reason, so a silent gap can never reappear.
+unpriced:
+  "azure:gpt-5.4":
+    reason: >-
+      STALE ACKNOWLEDGEMENT — READ THIS BEFORE QUOTING A `high` TIER COST.
+      The original reason ("no verified list price") is no longer true. On
+      2026-08-06 the bake-off verified a published rate for gpt-5.4 on both
+      https://developers.openai.com/api/docs/pricing and
+      https://developers.openai.com/api/docs/models/gpt-5.4: in 2.50,
+      cached_in 0.25, out 15.00, batch 1.25/7.50, with the same >272K
+      long-context rule as gpt-5.5 (2x input / 1.5x output -> 5.00 / 0.50 /
+      22.50) and a 1,050,000-token window. It is therefore PRICEABLE and
+      should be promoted to `models:`. It was NOT promoted in this pass
+      because doing so flips `high`-tier runs from cost_usd=null to a real
+      number, which four existing tests assert the opposite of
+      (test_cost_rates, test_cache_hit_cost_semantics, test_provenance) and
+      three of those files belong to other concurrent workstreams. Left
+      unpriced is the SAFE direction — it reports "unknown", never a wrong
+      number — but it is now pessimistic rather than honest, and that is a
+      tracked debt, not a finding. Referenced by cost tier `high` (compose).
+      No bake-off arm uses it, so it blocks nothing today.
+    referenced_by: ["cost_tier:high:compose"]
+    verified_rate_available_since: "2026-08-06"
+  "gemini:gemini-2.5-flash":
+    reason: >-
+      Listed in the Stage 2 model shortlist but no per-MTok figure was
+      verified on 2026-08-04. gemini-2.5-flash-lite's rate is not a proxy for
+      the non-lite SKU. Not referenced by any current tier.
+    referenced_by: []
+
+# ---------------------------------------------------------------------
+# KNOWN GAPS (accuracy caveats that are NOT rate-row problems)
+# ---------------------------------------------------------------------
+known_gaps:
+  - id: priced_rows_are_not_availability
+    detail: >-
+      FOUR azure: rows in this file are correct, fresh, and UNCALLABLE on this
+      subscription: azure:gpt-4o-mini, azure:gpt-4.1, azure:gpt-4.1-nano and
+      azure:gpt-5.4-nano all return 404 DeploymentNotFound (probed 2026-08-06,
+      command in the header). Only azure:gpt-4.1-mini, azure:gpt-5.5 and
+      azure:gpt-5-nano are deployed. Every affected arm has been repointed at
+      the openai: twin. The gap that REMAINS: `availability.probed_on` is
+      hand-maintained and nothing in CI re-probes it, because a live-credential
+      probe cannot run in the offline test suite. So `status: live` decays
+      silently, exactly the way `verified_on` would without its 180-day test.
+      Treat any availability block older than the run you are about to pay for
+      as unverified and re-probe. `bench/cli.py::validate_arm` proves an arm is
+      PRICED and ROUTABLE; it does not and cannot prove it is REACHABLE.
+  - id: availability_does_not_prove_usability
+    detail: >-
+      THE THIRD FAILURE MODE, found 2026-08-07 and one step past
+      `priced_rows_are_not_availability`. Two openrouter: rows are priced,
+      fresh, namespaced, reachable, and answer every request — and neither can
+      complete one document, because the extract pass needs a JSON OBJECT:
+      openrouter:inclusionai/ling-3.0-flash 400s on json_mode (unsupported on
+      both its endpoints), and openrouter:qwen/qwen3.5-flash-02-23 returns the
+      bare float -1.0000000000000002e+308 instead of an object (5/5 attempts,
+      finish_reason "stop", billed in full). Both pass EVERY gate in
+      `bench/cli.py::validate_arm`. Only a probe issued with the pipeline's own
+      `json_mode=True` distinguishes them from a working model, which is why
+      the header's re-probe command now sends json_mode=True. Neither has an
+      arm; `tests/test_openrouter_provider.py` fails the build if either
+      acquires one.
+  - id: openrouter_catalogue_price_is_the_cheapest_route
+    detail: >-
+      OpenRouter is a BROKER and `GET /models` publishes the CHEAPEST
+      endpoint's price, not a single price. Measured spreads on 2026-08-07:
+      ling-3.0-flash 3.6x, qwen3-32b 3.6x, deepseek-v4-flash 2.2x, kimi-k2.6
+      2.1x between cheapest and dearest endpoint. `price()` is keyed on the
+      model id and has NO provider dimension, so a freely-routed openrouter
+      call could not be attributed to a rate. The mitigation is at the REQUEST,
+      not the pricer: `agent/providers/openrouter.py::PINNED_ROUTES` pins one
+      endpoint per model with `allow_fallbacks: false` and RAISES if another
+      answers, and each row's `route:` block names the endpoint its numbers
+      belong to. RESIDUAL RISK: an endpoint can change its own published price
+      or be withdrawn, and nothing in CI re-reads the catalogue (same
+      no-credentials limit as availability). Two pinned rates are additionally
+      PROMOTIONAL — Novita/ling -65%, Baidu/kimi -39% — so those two rows are
+      what we are charged today, not list price.
+  - id: azure_billing_tier_unverified
+    detail: >-
+      `azure_billing_tier: global` is an assumption. Data Zone would be
+      +10%, Regional up to +21%. Single-knob, bounded, documented.
+  - id: cache_write_premium_not_modelled
+    detail: >-
+      Providers charge a premium to WRITE the prompt cache (Anthropic
+      1.25x for 5m / 2x for 1h; OpenAI folds it into standard input). The
+      ledger models cache READS (`cached_tokens`) only. On a cache-write
+      turn this UNDER-states cost. Immaterial here because the indexer
+      sends a fresh body per document and does not reuse prefixes.
+  - id: anthropic_long_context_tier
+    detail: >-
+      Anthropic long-context (>200k input) premium tiers are not modelled
+      for claude-sonnet-4-5. Immaterial for this repo: the classify pass
+      sees <=500 chars and judge prompts are a few thousand tokens.
+  - id: batch_rate_not_modelled_for_context_tiered_models
+    detail: >-
+      Bake-off 2026-08-06. `price()` reads `batch_in`/`batch_out` from the
+      ROW, not from the selected context tier. Every context-tiered model
+      here (gpt-5.5, gpt-5.6-luna/terra/sol) publishes a batch rate that is
+      quoted against the SHORT-context tier only, and the long-context rule
+      (2x in / 1.5x out) applies to batch too. A row-level batch rate would
+      therefore under-charge every >272K batch call by ~2x. Those rows carry
+      NO batch keys, so `price(batch=True)` raises `UnknownModelError` for
+      them — loud and correct. This repo does not use the Batch API, so the
+      gap costs nothing today; fixing it means teaching `price()` to read
+      batch from the tier.
+  - id: gemini_context_windows_unverified
+    detail: >-
+      Bake-off 2026-08-06. The Gemini pricing page publishes no context
+      window sizes, so the two `gemini:*` rows carry no `context:` block
+      while every `openai:`/`azure:` row does. Do NOT assume a window for
+      the Gemini arms from a blog post — a capability claim is as
+      fabricable as a price. Verify against the Gemini models page before
+      any arm relies on a long-document ingest.
+  - id: gemini_explicit_cache_not_modelled
+    detail: >-
+      Bake-off 2026-08-06. Gemini publishes a context-cache READ rate plus a
+      $1.00/1M-tokens-per-hour STORAGE charge. The ledger has no storage
+      dimension, so `cached_in` is deliberately omitted for both gemini rows
+      and cached tokens bill at the full input rate (visible over-estimate).
+      See the block comment above those rows.
+  - id: gpt56_family_launch_dates_unverified
+    detail: >-
+      Bake-off 2026-08-06. The brief supplied gpt-5.6-luna GA 2026-07-09 and
+      a 2026-07-30 price cut (-80% luna, -20% terra). Neither the pricing
+      page nor the per-model pages carry those dates, so they are NOT
+      recorded as row fields — only the CURRENT verified rates are. The
+      dates are plausible and corroborated by press coverage, but this file
+      does not store numbers it could not read off `source_url`.
+  - id: azure_availability_of_gpt56_unverified
+    detail: >-
+      Bake-off 2026-08-06. No `azure:gpt-5.6-*` rows exist. Whether the
+      GPT-5.6 family is offered on Azure OpenAI, and at what tier, was not
+      verified. Adding mirrored rows would assert an availability claim we
+      cannot source. `price("azure:gpt-5.6-luna", ...)` therefore raises —
+      which is exactly what should happen if someone points an Azure
+      deployment at a model nobody confirmed exists there. The bake-off arm
+      uses `openai:gpt-5.6-luna`.
+  - id: reasoning_tokens_billed_as_output
+    detail: >-
+      gpt-5.x reasoning tokens are billed as output tokens and are already
+      included in `completion_tokens`, so they are captured. They are not
+      broken out separately in the ledger.

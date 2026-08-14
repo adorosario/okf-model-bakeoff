@@ -1,0 +1,265 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # S3 fix: bind to localhost only AND require a password.
+    # Previously bound to 0.0.0.0 — any LAN attacker could read all
+    # customer documents + LLM outputs from the Celery result backend.
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: >
+      redis-server --requirepass ${REDIS_PASSWORD:-indexer-poc-local-only-rotate-in-prod}
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - -a
+        - ${REDIS_PASSWORD:-indexer-poc-local-only-rotate-in-prod}
+        - ping
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    # B7: `target: runtime`. Until this line existed, `api`, `worker` and `dev`
+    # all said `build: .`, which builds the LAST stage — so the API shipped the
+    # 442 MB HHEM checkpoint and ~1 GB of torch for a scorer it never imports
+    # (2.74 GB image). `runtime` forks off the shared dep layer and stops
+    # before the ML stack: 1.28 GB. See the header of the Dockerfile.
+    build:
+      context: .
+      target: runtime
+    # S7 fix: non-root user (defined in Dockerfile).
+    user: appuser
+    # ---- Stage 0.1b: fail-fast interlock (replaces the accidental one) ----
+    # A missing `.env` means INDEXER_API_KEYS is unset, which makes
+    # `require_api_key()` return "dev-no-auth" for EVERY request: the API comes
+    # up fully open while looking healthy. That is exactly the failure class
+    # this repo refuses to ship, so it must not be reachable by accident.
+    #
+    # It used to be blocked by luck: the short form `env_file: .env` made a
+    # missing file fatal at Compose CONFIG-PARSE time. That protection could
+    # not be kept (see the `env_file` comment below), so the interlock is
+    # re-established here, at container start, where it belongs:
+    #   * `$$` escapes Compose interpolation, so `${...}` reaches bash rather
+    #     than being resolved by Compose (a bare `${VAR:?}` would be Compose's
+    #     own required-variable syntax and would hard-fail the WHOLE file at
+    #     parse time — killing `dev` again, which is the trap this fix exists
+    #     to avoid).
+    #   * The guard runs and exits 78 (EX_CONFIG) BEFORE uvicorn binds a port,
+    #     so the API never serves a single unauthenticated request. Exit 78
+    #     rather than bash's `${VAR:?}` default of 127, which orchestrators and
+    #     humans both read as "binary not found" — a misdiagnosis at 3am is a
+    #     cost this line can pay off for free.
+    # An operator who genuinely wants an open API must say so out loud by
+    # setting INDEXER_API_KEYS to a non-empty sentinel; it cannot happen by
+    # forgetting to create a file.
+    command: >
+      bash -c 'if [ -z "$${INDEXER_API_KEYS:-}" ]; then
+      echo "FATAL: INDEXER_API_KEYS is empty or unset (is .env missing? cp .env.example .env)." >&2;
+      echo "       Starting anyway would serve this API with authentication DISABLED to every" >&2;
+      echo "       caller. Refusing to start." >&2;
+      exit 78; fi;
+      exec uvicorn customgpt_indexer.api:app --host 0.0.0.0 --port 8000 --reload'
+    # Stage 0 fix: `.env` is gitignored and never exists on a fresh clone or in
+    # CI. With the short form (`env_file: .env`) Compose aborts at CONFIG-PARSE
+    # time — `env file ... not found`, exit 14 — so `docker compose build` dies
+    # before a single test runs. That is why CI was red on all 5 runs ever.
+    # The long form with `required: false` (Compose >= 2.24; we run 2.27.0)
+    # makes a missing `.env` a no-op instead of a fatal error. Real secrets are
+    # still read from `.env` whenever it IS present.
+    #
+    # Stage 0.1b, measured correction: `required: false` was reviewed as a
+    # fail-OPEN on this service, and that was a fair charge — so the first
+    # attempt at a fix was to put the short form back on `api`/`worker` and
+    # keep `required: false` only on `dev`. Probe (Compose 2.27.0, empty dir,
+    # no .env, api=short form, dev=required:false):
+    #     docker compose --profile dev run --rm -T dev  ->  exit 14,
+    #     "env file /.../.env not found"
+    # Compose resolves env_file for EVERY service in the file at parse time,
+    # not just the selected one, so a short form on `api` still kills the `dev`
+    # run — i.e. per-service scoping of the fail-fast is IMPOSSIBLE at the
+    # env_file layer. Nothing at parse level can be service-scoped. Hence the
+    # `command:` interlock above: same guarantee, correct blast radius.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      REDIS_URL: redis://:${REDIS_PASSWORD:-indexer-poc-local-only-rotate-in-prod}@redis:6379/0
+    ports:
+      - "8000:8000"
+    volumes:
+      # Source dirs read-only in compose to make RCE-pivot harder (Schneier S7).
+      - ./src:/app/src:ro
+      - ./schemas:/app/schemas:ro
+      - ./scripts:/app/scripts:ro
+      # Stage 0.1b (D4): `config/` was mounted into NOTHING, so
+      # config/model_rates.yaml — the file the repo advertises as the canonical
+      # price book — did not exist at any path any container could read. Every
+      # priced call in every container silently fell back to a hand-copied
+      # embedded constant in models.py, and the drift test that guards that
+      # copy SKIPPED for want of the file. A price book nobody reads is not a
+      # price book. Read-only: it is an input, never an output.
+      - ./config:/app/config:ro
+      - ./meta_eval_manifest.yaml:/app/meta_eval_manifest.yaml:ro
+      # Data + bench + meta_eval are read-write (we write outputs there).
+      - ./tests:/app/tests
+      - ./data:/app/data
+      - ./bench:/app/bench
+      - ./meta_eval:/app/meta_eval
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    # B7: see `api.build` — the Celery worker imports no ML either.
+    build:
+      context: .
+      target: runtime
+    user: appuser
+    # Stage 0.1b: same fail-fast interlock as `api`, different missing key.
+    # A worker with no Azure credential still starts, still binds to the queue,
+    # still ACKs jobs — and then fails every one of them inside
+    # `azure_client()`. From the outside that looks like "the pipeline is
+    # running"; the failure only surfaces per task, deep in Celery logs, after
+    # work has been accepted. Refusing to boot turns a slow, per-job, silent
+    # degradation into one loud message at t=0.
+    command: >
+      bash -c 'if [ -z "$${AZURE_OPENAI_MAIN_KEY:-}" ]; then
+      echo "FATAL: AZURE_OPENAI_MAIN_KEY is empty or unset (is .env missing? cp .env.example .env)." >&2;
+      echo "       A worker with no credential still binds to the queue and still ACKs jobs, then" >&2;
+      echo "       fails every one of them inside azure_client(). Refusing to start." >&2;
+      exit 78; fi;
+      exec celery -A customgpt_indexer.celery_app worker --loglevel=INFO --concurrency=2'
+    # Stage 0 fix: see `api.env_file` above — missing `.env` must not be fatal
+    # at parse time (it would kill the unrelated `dev` run), and Stage 0.1b for
+    # why the fail-fast now lives in `command:` instead.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      REDIS_URL: redis://:${REDIS_PASSWORD:-indexer-poc-local-only-rotate-in-prod}@redis:6379/0
+    volumes:
+      - ./src:/app/src:ro
+      - ./schemas:/app/schemas:ro
+      - ./scripts:/app/scripts:ro
+      # See `api.volumes` for why this mount exists (D4).
+      - ./config:/app/config:ro
+      - ./meta_eval_manifest.yaml:/app/meta_eval_manifest.yaml:ro
+      - ./tests:/app/tests
+      - ./data:/app/data
+      - ./bench:/app/bench
+      - ./meta_eval:/app/meta_eval
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  dev:
+    # B7: `dev` is the ONE target that carries the ML stack (torch,
+    # transformers, the vendored HHEM checkpoint) and `git`, because it is the
+    # only service that runs the test suite, the bench and the bake-off.
+    # 2.84 GB, and nothing in production pays for it any more.
+    build:
+      context: .
+      target: dev
+    user: appuser
+    command: bash
+    # Stage 0 fix: see `api.env_file` above — missing `.env` must not be fatal.
+    # This is the service CI drives, so this line is the one that was actually
+    # killing every job.
+    #
+    # `dev` is the ONE service where a missing `.env` is legitimately benign:
+    # it runs the offline test suite, which must pass with no credentials at
+    # all (tests/test_import_without_secrets.py asserts exactly that). It
+    # serves no traffic and consumes no queue, so there is nothing here to
+    # fail open. `api` and `worker` carry a `command:`-level interlock instead.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      REDIS_URL: redis://:${REDIS_PASSWORD:-indexer-poc-local-only-rotate-in-prod}@redis:6379/0
+      # ---- B6a: point git at the HOST worktree, not at /app ----------------
+      # `bench/runner.py::_git_provenance()` runs `git rev-parse HEAD` and
+      # `git status --porcelain` with cwd=/app. Both env vars below override
+      # git's directory discovery, so those two commands report on `/repo` —
+      # the read-only bind mount of the real checkout — no matter where they
+      # are invoked from and without any change to runner.py.
+      #
+      # WHY NOT JUST MOUNT `./.git` AT `/app/.git`, WHICH IS THE OBVIOUS FIX:
+      # because it produces a CORRECT sha next to a WRONG dirty flag, which is
+      # worse than no fix. `/app` is not the repo. It is a build-time `COPY . .`
+      # of the repo (minus everything in `.dockerignore` — README.md,
+      # CHANGELOG.md, CLAUDE.md, .gitignore, ...) with a handful of directories
+      # bind-mounted back over it. Running `git status` against that tree:
+      #   * reports every .dockerignore'd-but-TRACKED file as deleted, so the
+      #     worktree reads DIRTY on a pristine checkout — a dirty flag that is
+      #     always True carries no information and would slander a clean CI
+      #     run as "produced from uncommitted code";
+      #   * reports host edits to any path that is NOT bind-mounted (docs/,
+      #     .github/, pyproject.toml, this file) as ABSENT, because /app holds
+      #     the frozen build-time copy — i.e. it reads CLEANER than reality.
+      # A flag that is both falsely-dirty and falsely-clean, depending on which
+      # file you touched, is exactly the class of confident wrong value this
+      # repo exists to eliminate. `/repo` is the actual tree, so what git says
+      # about it is simply true.
+      #
+      # VERIFIED, not assumed (uid 1000 -> read-only mount, this repo):
+      #   git rev-parse HEAD   -> d47cc80..., exit 0
+      #   git status --porcelain | wc -l -> 68, identical to the host's 68
+      #   ...also with a deliberately stale index, and also as a mismatched uid
+      #   (the CI shape), both still exit 0.
+      #
+      # KNOWN COSMETIC INACCURACY, disclosed rather than left to be found: the
+      # scorecard field `provenance.code.git_source` will read `git-cli:/app`,
+      # because runner.py labels the source with the cwd it used, not with
+      # GIT_DIR. `git_sha` and `git_dirty` — the two fields the citability gate
+      # actually reads — describe `/repo` and are correct. FOLLOW-UP for the
+      # owner of bench/runner.py: add `/repo` to `_repo_root_candidates()` (or
+      # report `GIT_DIR` when set) and this label becomes literally true too.
+      #
+      # GIT_OPTIONAL_LOCKS=0 stops `git status` from trying to refresh the
+      # index file on a read-only mount. Measured as unnecessary (it exits 0
+      # either way, even with a stale index) and kept anyway, because the
+      # failure it prevents would silently turn `dirty` into `None`, and
+      # because nothing running in a container should ever be taking a lock
+      # inside a developer's live `.git`.
+      GIT_DIR: /repo/.git
+      GIT_WORK_TREE: /repo
+      GIT_OPTIONAL_LOCKS: "0"
+    volumes:
+      # B6a: the real checkout, READ-ONLY, purely so `git` can tell the truth
+      # about it. Read-only is not decoration: this mount is the one thing in
+      # the container that can answer "what code is this?", and a process that
+      # can EDIT the worktree it is being measured against can make itself look
+      # clean. Nothing may write here — outputs go to the read-write mounts
+      # below, which are separate paths under /app.
+      #
+      # Not mounted into `api`/`worker`: they never produce a scorecard, and
+      # this mount also exposes `.env` inside the container (no new secret —
+      # env_file already injects those same values — but no reason to widen it
+      # to services that gain nothing).
+      - .:/repo:ro
+      # Dev needs write access to tests/, scripts/ for iteration.
+      - ./src:/app/src
+      - ./schemas:/app/schemas
+      - ./tests:/app/tests
+      - ./scripts:/app/scripts
+      - ./data:/app/data
+      - ./bench:/app/bench
+      - ./meta_eval:/app/meta_eval
+      - ./hitl:/app/hitl
+      # D4: the tests run HERE, so this mount is what makes the price book a
+      # real input to the numbers this repo emits instead of documentation.
+      # Read-only on purpose even though the rest of `dev` is read-write: the
+      # rate table is edited by a human on the host and verified against a
+      # vendor page; nothing running inside a container has any business
+      # rewriting it, least of all a test.
+      - ./config:/app/config:ro
+      - ./meta_eval_manifest.yaml:/app/meta_eval_manifest.yaml
+    depends_on:
+      - redis
+    # Keeps `dev` out of a bare `docker compose up`. Verified on Compose 2.27.0
+    # that naming the service explicitly (`build dev`, `run --rm dev`) auto-
+    # enables its profile, so this does NOT break CI — but ci.yml passes
+    # `--profile dev` anyway so the behaviour is stated, not inferred.
+    profiles: ["dev"]

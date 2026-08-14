@@ -1,0 +1,31 @@
+{
+  "document_id": "support_ticket_001_login_reset",
+  "project_id": 4,
+  "page_id": 400,
+  "source": {
+    "type": "md",
+    "filename": "support_ticket_001.md",
+    "uri": "file:///app/bench/sources/support_ticket_001.md",
+    "mimetype": "text/markdown",
+    "bytes": 965,
+    "sha256": "f2ad8ad7cfd1c8eefda65ebd3e8f38f829514826d97703c8b70ef8ceb7e329a5"
+  },
+  "full_text": "# Support Ticket #20389 \u2014 Login fails after password reset\n\n**Status:** Open \u00b7 **Priority:** High \u00b7 **Opened:** 2026-04-19 14:22 UTC \u00b7 **Customer:** AcmeCo (account_id: 4582)\n\n## Customer message\n\n> Hi \u2014 I just reset my password using the email flow, and now I can't log in.\n> The password I just set is not being accepted. I've tried it twice. Can you help?\n> \u2014 Jane Doe (jane.doe@acmeco.example.com)\n\n## Agent notes\n\n- Confirmed the reset email was generated at 14:18 UTC.\n- Customer's account is on the Premium plan, MFA enabled (TOTP).\n- Suspect: customer might be entering the new password but TOTP is still required.\n\n## Resolution attempted\n\n- Asked customer to confirm whether they're being prompted for their TOTP code AFTER the password screen. **Awaiting reply.**\n- Linked to KB article *Reset Your Password* and *Setting Up Two-Factor Auth*.\n\n## Follow-up\n\nIf TOTP is the cause, send the customer the recovery-code recovery flow link (KB#117).\n",
+  "chunks": [],
+  "existing_labels": [],
+  "extraction_metadata": {
+    "tool": "raw-md",
+    "confidence": 1.0,
+    "warnings": []
+  },
+  "publication_hints": {
+    "file_mtime": "2026-04-27T18:44:07.265728+00:00"
+  },
+  "context": {
+    "project_kb_size": 5,
+    "siblings_hint": [
+      "support_ticket_002_bulk_import_stuck",
+      "support_ticket_003_webhook_secret"
+    ]
+  }
+}

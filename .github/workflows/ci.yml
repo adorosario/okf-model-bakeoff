@@ -1,0 +1,298 @@
+# Dean D4 fix: automated execution gate. Without CI, the 350+ tests in
+# this repo only ever run when a developer remembers to run them. This
+# workflow runs on every push + PR and gates merge on test/lint pass.
+#
+# Stage 0 repair: this workflow had never once gone green (0/5 runs). Two
+# structural defects, both reproduced empirically before fixing:
+#
+#   1. `.env` is gitignored (.gitignore line 2) and CI never created one,
+#      while api/worker/dev all declared the short form `env_file: .env`.
+#      Compose treats a missing short-form env_file as FATAL at config-parse
+#      time, so `docker compose build dev` — the first step of every job —
+#      exited 14 before pytest/ruff/pip-audit ever ran. Fixed in
+#      docker-compose.yml via `env_file: [{path: .env, required: false}]`
+#      plus the synthetic-.env step below. NOTE: `required: false` is NOT a
+#      licence for `api`/`worker` to boot without config — Compose resolves
+#      env_file for every service in the file at parse time, so the relaxation
+#      cannot be scoped to `dev`, and those two services carry an explicit
+#      `command:`-level interlock (exit 78) instead. See docker-compose.yml.
+#   2. The `dev` service sits behind `profiles: ["dev"]` and no job passed
+#      `--profile dev`. Verified on Compose 2.27.0 that naming a service
+#      explicitly auto-enables its profile, so this was NOT actually a
+#      blocker — but every compose invocation below now passes the flag so
+#      the behaviour is declared rather than inferred from a version's
+#      implicit semantics.
+#
+# NOT fixed here on purpose: `ruff check` currently reports 148 errors, so
+# the `lint` job below is expected to stay red until the lint-cleanup lands.
+# That step deliberately has no `|| true` — a green badge over 148 real lint
+# errors would be a worse lie than a red badge.
+name: ci
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # MUST run before any `docker compose` invocation — see the shared
+      # rationale in the `lint` job's copy of this step.
+      - name: Create synthetic .env (no real credentials)
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          sed -i -E 's/^(AZURE_OPENAI_MAIN_KEY|AZURE_OPENAI_FALLBACK_KEY|ANTHROPIC_API_KEY)=.*/\1=/' .env
+          sed -i -E 's/^REDIS_PASSWORD=.*/REDIS_PASSWORD=ci-ephemeral-not-a-secret/' .env
+          grep -q '^AZURE_OPENAI_MAIN_KEY=$' .env
+          grep -q '^ANTHROPIC_API_KEY=$' .env
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build dev image
+        run: docker compose --profile dev build dev
+
+      # Stage 0 fix: the single most likely way this CI repair ships a lie is
+      # a job that goes green while collecting zero tests — a bad --ignore
+      # path, a conftest import error swallowed by a plugin, or a rename that
+      # empties tests/. `pytest -q` reporting "no tests ran" exits 5, but a
+      # partial collapse (e.g. one package silently failing to import and
+      # dropping 300 tests) still exits 0. So we assert an explicit floor.
+      # Stage 0.1b, defect 3: this step's diagnostics were UNREACHABLE in the
+      # environment they were written for. GitHub Actions runs every `run:`
+      # block as `bash -e {0}` (errexit on, set by the runner, NOT by the
+      # script), and `set -uo pipefail` does not turn it off. So the very
+      # first failure — `OUT=$(docker compose ... )` returning non-zero, i.e.
+      # exactly the case this gate exists to report — aborted the step on that
+      # line. `RC=$?` and the entire explanation below were dead code in CI.
+      # The gate was only ever proven in both directions LOCALLY, under a
+      # shell without errexit. `set +e` is what makes the local proof and the
+      # CI behaviour the same program. Verified after the fix by executing
+      # this body under `bash -e`, forcing both a breach and a pass.
+      - name: Assert test-collection floor
+        run: |
+          set -uo pipefail
+
+          # FLOOR is the LOWER bound: fewer collected tests than this means
+          # tests VANISHED (bad --ignore path, conftest ImportError swallowed
+          # by a plugin, a rename that emptied a package), and pytest reports
+          # that as a cheerful exit 0. STALE_MARGIN makes the floor's own
+          # staleness visible: a floor left far below reality stops being a
+          # gate (it was 480 against a live count of 626 — 146 tests could
+          # disappear and this step would still have said OK), so drifting too
+          # far BELOW the suite is itself reported.
+          FLOOR=600
+          STALE_MARGIN=75
+
+          set +e   # <- see the comment above this step. Do not remove.
+          OUT=$(docker compose --profile dev run --rm -T dev pytest tests/ \
+            --ignore=tests/test_e2e_real.py \
+            --ignore=tests/test_security_pen.py \
+            --ignore=tests/test_cross_model_judge.py \
+            --collect-only -q 2>&1)
+          RC=$?
+          set -e
+
+          echo "$OUT" | tail -20
+          COUNT=$(printf '%s\n' "$OUT" | grep -oE '[0-9]+ tests? collected' | tail -1 | grep -oE '^[0-9]+' || true)
+          if [ "$RC" -ne 0 ] || [ -z "$COUNT" ] || [ "$COUNT" -lt "$FLOOR" ]; then
+            echo "::error::Test-collection floor breached: collected=${COUNT:-<unparseable>}, floor=${FLOOR}, pytest_exit=${RC}"
+            echo "-----------------------------------------------------------"
+            echo "WHAT THIS MEANS:"
+            echo "  This job refuses to report success on a suite it cannot"
+            echo "  prove it actually ran. Collecting fewer tests than the"
+            echo "  floor means tests VANISHED, not that they passed. A green"
+            echo "  pytest over 0 collected tests is the failure mode this"
+            echo "  gate exists to catch."
+            echo ""
+            echo "IF YOU LEGITIMATELY REMOVED TESTS:"
+            echo "  Lower FLOOR in this step in the SAME commit that removes"
+            echo "  them, and say why in the commit message. Do not lower it"
+            echo "  to make a red build green."
+            echo ""
+            echo "IF YOU DID NOT:"
+            echo "  A collection error is being swallowed. Re-run locally:"
+            echo "    docker compose --profile dev run --rm dev \\"
+            echo "      pytest tests/ --collect-only -q"
+            echo "-----------------------------------------------------------"
+            exit 1
+          fi
+
+          echo "Collected ${COUNT} tests (floor ${FLOOR}) — OK."
+
+          # Staleness alarm. A floor is a constant chasing a moving suite; the
+          # only thing worse than no gate is one everybody believes in that
+          # stopped constraining anything. This makes the drift loud instead
+          # of leaving it to be discovered in an audit.
+          DRIFT=$((COUNT - FLOOR))
+          if [ "$DRIFT" -gt "$STALE_MARGIN" ]; then
+            echo "::warning::Collection floor is STALE: floor=${FLOOR} but ${COUNT} tests are collected (${DRIFT} of slack, margin ${STALE_MARGIN}). ${DRIFT} tests could silently disappear without failing this gate. Raise FLOOR in .github/workflows/ci.yml."
+            {
+              echo "### :warning: Test-collection floor is stale"
+              echo ""
+              echo "| floor | collected | slack | allowed |"
+              echo "|---|---|---|---|"
+              echo "| ${FLOOR} | ${COUNT} | ${DRIFT} | ${STALE_MARGIN} |"
+              echo ""
+              echo "${DRIFT} tests could vanish without turning this job red. Raise \`FLOOR\` to ~${COUNT}."
+            } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"   # :- keeps this body runnable locally under set -u
+          fi
+
+      - name: Run pytest (offline tests only)
+        run: |
+          # E2E + pen tests gated on LIVE_E2E=1 — those require live
+          # Azure / Anthropic credentials and are run separately.
+          #
+          # Stage 0.1b: the collection floor above proves pytest can SEE the
+          # suite; it cannot prove this invocation RAN it. A `-x`, a plugin
+          # that deselects, or a `-k` slipped into pytest.ini would leave this
+          # step green over a handful of tests. So the run's own summary line
+          # is parsed and held to the same floor: the number this job reports
+          # success on is the number it actually executed.
+          set -uo pipefail
+          FLOOR=600
+
+          set +e   # errexit is ON by default in Actions (`bash -e {0}`)
+          OUT=$(docker compose --profile dev run --rm -T dev pytest tests/ \
+            --ignore=tests/test_e2e_real.py \
+            --ignore=tests/test_security_pen.py \
+            --ignore=tests/test_cross_model_judge.py \
+            -q 2>&1)
+          RC=$?
+          set -e
+
+          echo "$OUT"
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::pytest failed (exit ${RC})."
+            exit "$RC"
+          fi
+
+          # Count every outcome pytest reports, not just passes: a suite that
+          # skipped 600 tests has not been run either, but it must not be
+          # confused with one that failed 600.
+          SUMMARY=$(printf '%s\n' "$OUT" | grep -E '[0-9]+ (passed|failed|skipped|error)' | tail -1)
+          EXECUTED=0
+          for kind in passed failed skipped xfailed xpassed error errors; do
+            n=$(printf '%s\n' "$SUMMARY" | grep -oE "[0-9]+ ${kind}\b" | grep -oE '^[0-9]+' || true)
+            EXECUTED=$((EXECUTED + ${n:-0}))
+          done
+          if [ "$EXECUTED" -lt "$FLOOR" ]; then
+            echo "::error::pytest exited 0 but only ${EXECUTED} tests were executed (floor ${FLOOR}). Summary line: ${SUMMARY:-<none parsed>}"
+            echo "A green run over a suite that did not run is the exact lie this gate exists to prevent."
+            exit 1
+          fi
+          echo "Executed ${EXECUTED} tests (floor ${FLOOR}) — OK. Summary: ${SUMMARY}"
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Stage 0 fix, half 2 of the env repair. This is NOT redundant with
+      # `required: false` in docker-compose.yml — the two do different jobs
+      # and both earn their place:
+      #
+      #   * `required: false` is the STRUCTURAL fix. It stops a missing .env
+      #     from aborting `docker compose` at config-parse time, and it
+      #     protects every consumer (fresh clone, a scratch dir, this CI),
+      #     not just this workflow. Without it nothing here runs at all.
+      #   * This step is the FIDELITY fix. With `required: false` alone CI
+      #     would run on settings.py's in-code defaults, so any variable
+      #     whose .env.example value differs from its code default would
+      #     silently never be exercised in CI, and the drift would be
+      #     invisible. Deriving .env from .env.example keeps CI's config
+      #     shaped like a real deployment.
+      #
+      # Credentials are then blanked, so "CI holds no secrets" is an asserted
+      # fact rather than an accident of the runner. That is precisely what
+      # keeps tests/test_import_without_secrets.py meaningful: it proves the
+      # modules import under an otherwise-complete config whose credentials
+      # are empty — a strictly stronger claim than importing under an empty
+      # environment, which is what a no-.env run would have tested.
+      # The two greps fail the build loudly if .env.example ever renames a
+      # key this step blanks, rather than letting a live key leak into CI.
+      - name: Create synthetic .env (no real credentials)
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          sed -i -E 's/^(AZURE_OPENAI_MAIN_KEY|AZURE_OPENAI_FALLBACK_KEY|ANTHROPIC_API_KEY)=.*/\1=/' .env
+          sed -i -E 's/^REDIS_PASSWORD=.*/REDIS_PASSWORD=ci-ephemeral-not-a-secret/' .env
+          grep -q '^AZURE_OPENAI_MAIN_KEY=$' .env
+          grep -q '^ANTHROPIC_API_KEY=$' .env
+
+      - name: Build dev image
+        run: docker compose --profile dev build dev
+
+      - name: ruff
+        # Intentionally hard-failing. As of Stage 0 this reports 148 errors
+        # and therefore fails. That is the honest signal; suppressing it with
+        # `|| true` would make the badge green while the code is not clean.
+        run: docker compose --profile dev run --rm -T dev ruff check src/ tests/
+
+      - name: mypy
+        # mypy is best-effort; pin to fail only on `error:` lines.
+        run: |
+          docker compose --profile dev run --rm -T dev mypy --ignore-missing-imports \
+            --no-strict-optional src/customgpt_indexer || true
+
+  security-deps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same rationale as the `lint` job's copy of this step.
+      - name: Create synthetic .env (no real credentials)
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          sed -i -E 's/^(AZURE_OPENAI_MAIN_KEY|AZURE_OPENAI_FALLBACK_KEY|ANTHROPIC_API_KEY)=.*/\1=/' .env
+          sed -i -E 's/^REDIS_PASSWORD=.*/REDIS_PASSWORD=ci-ephemeral-not-a-secret/' .env
+          grep -q '^AZURE_OPENAI_MAIN_KEY=$' .env
+          grep -q '^ANTHROPIC_API_KEY=$' .env
+
+      - name: Build dev image
+        run: docker compose --profile dev build dev
+
+      - name: pip-audit
+        # Schneier S supply-chain: gate on known CVEs in deps. Soft-fail
+        # for now (warn-only) until baseline is clean.
+        #
+        # Stage 0 fix: this previously ran `pip install pip-audit` in one
+        # ephemeral `run --rm` container and `pip-audit` in a SECOND one, so
+        # the install was thrown away with the first container and the audit
+        # could never have executed — the step was structurally incapable of
+        # auditing anything. Install + audit now share ONE container.
+        #
+        # `--user root` is required: the dev service runs as `appuser`
+        # (Schneier S7) whose $HOME is not writable, so both `pip install`
+        # and `pip install --user` fail with EACCES. Verified locally:
+        # as appuser -> "Permission denied: '/home/appuser'"; as root ->
+        # pip-audit 2.10.1 installs and runs. Elevating only this scanner
+        # job does not weaken the runtime posture of api/worker.
+        #
+        # Stage 0 fix, part 2: `--strict` was ALSO wrong here, and would have
+        # made this step warn on every single run forever regardless of CVE
+        # state. `--strict` escalates any *skipped* distribution to an error,
+        # and this project installs itself editable into the image, so
+        # pip-audit always errored with "customgpt-file-indexer-poc:
+        # distribution marked as editable" (verified) — never once reaching a
+        # verdict about the third-party dependencies it exists to check. A
+        # warning that fires unconditionally carries no information.
+        # `--skip-editable` without `--strict` skips only our own unpublished
+        # package (which cannot have PyPI advisories) and still exits non-zero
+        # on a real vulnerability. Verified locally: "No known vulnerabilities
+        # found", exit 0 — so the warn-only comment's stated precondition
+        # ("until baseline is clean") is now actually met, and flipping this
+        # step to blocking is a one-line change whenever the team wants it.
+        run: |
+          docker compose --profile dev run --rm -T --no-deps --user root dev \
+            bash -c 'pip install --quiet --root-user-action=ignore pip-audit && pip-audit --skip-editable' \
+            || echo "::warning::pip-audit found vulnerabilities (non-blocking)"

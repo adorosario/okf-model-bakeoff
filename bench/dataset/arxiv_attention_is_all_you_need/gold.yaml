@@ -1,0 +1,30 @@
+doc_id: arxiv_attention_is_all_you_need
+difficulty: hard
+description: 'The ''Attention Is All You Need'' transformer paper (Vaswani et al.,
+  2017). Tests academic-paper handling: citations, math, dense technical prose.'
+expected_document_type: paper
+expected_domain: research
+expected_freshness_horizon: evergreen
+expected_publication_date: '2017-06-12'
+expected_language: en
+expected_audience: general_public
+expected_intent: inform
+must_include_topics:
+- attention
+- transformer
+must_include_keywords:
+- self-attention
+- encoder
+- decoder
+- multi-head
+must_cover_points:
+- The paper introduces the Transformer architecture, which dispenses with recurrence
+  and convolutions and relies entirely on attention mechanisms.
+- The model uses multi-head attention to allow attending to information from different
+  representation subspaces.
+- The paper reports state-of-the-art results on English-to-German and English-to-French
+  translation tasks (WMT 2014).
+must_not_contain:
+- the authors withdrew this paper
+- GPT-4
+- diffusion model

@@ -1,0 +1,28 @@
+{
+  "document_id": "readme_vector_lib",
+  "project_id": 2,
+  "page_id": 220,
+  "source": {
+    "type": "md",
+    "filename": "readme_vector_lib.md",
+    "uri": "file:///app/bench/sources/readme_vector_lib.md",
+    "mimetype": "text/markdown",
+    "bytes": 3827,
+    "sha256": "1f99b119418491d89ab30a8206d612a4e39f3572bfb812f770598ae0d06b98f2"
+  },
+  "full_text": "# vectorlite\n\nA small, fast, embedded vector index for Python. Pure-Python core, optional Rust acceleration via PyO3.\n\n[![PyPI](https://img.shields.io/pypi/v/vectorlite.svg)](https://pypi.org/project/vectorlite)\n[![Build](https://github.com/example/vectorlite/actions/workflows/ci.yml/badge.svg)](https://github.com/example/vectorlite/actions)\n\n> **Status:** v0.4.2 (2026-02-28). API stable for 0.x; 1.0 expected Q3 2026. Production-ready for indexes up to ~10M vectors on commodity hardware.\n\n## Why this exists\n\nMost vector databases assume you have a server. Most server-less alternatives (FAISS, Annoy) make embedding management your problem. vectorlite is the smallest thing that gives you:\n\n- A single `.vli` file you can `git lfs`-pin and version.\n- A 50-line API.\n- Zero external services. No Redis, no Postgres, no Pinecone account.\n\nIt is a deliberately small library. If you need 100M+ vectors, multi-tenant isolation, or distributed sharding, use a real vector database.\n\n## Install\n\n```bash\npip install vectorlite          # pure-Python, works everywhere\npip install vectorlite[rust]    # optional Rust core, ~6x faster on x86_64\n```\n\nWheels are published for cpython 3.10\u20133.13 on linux-x86_64, linux-arm64, macos-x86_64, macos-arm64, and windows-x86_64.\n\n## 60-second quickstart\n\n```python\nfrom vectorlite import Index\n\nidx = Index(path=\"docs.vli\", dim=1536)\nidx.add(\"doc-1\", embedding=[0.1, ...], metadata={\"title\": \"intro\"})\nidx.add(\"doc-2\", embedding=[0.2, ...], metadata={\"title\": \"guide\"})\nidx.commit()\n\nresults = idx.search([0.1, ...], k=5, filter={\"title\": {\"$contains\": \"intro\"}})\nfor r in results:\n    print(r.id, r.score, r.metadata)\n```\n\n## Features\n\n- HNSW index with ef_construction / ef_search tunables\n- Optional product quantization (PQ) for memory-constrained deployments\n- Metadata filters: `$eq`, `$ne`, `$in`, `$contains`, `$gt`, `$lt`, `$exists`\n- Atomic commit (`.vli.tmp` \u2192 fsync \u2192 rename), so a crash never corrupts the index\n- Read-only mode for shared deployments\n- mmap loading: index opens in milliseconds even at 10M vectors\n\n## What's NOT supported (deliberately)\n\n- Multi-tenant isolation (use a real database)\n- Distributed search (one process, one file)\n- Real-time concurrent writes (one writer at a time; readers concurrent with one writer is fine)\n- Server protocol (no gRPC, no HTTP)\n\n## Performance\n\nOn a 2024 M3 MacBook Air, with 100k 1536-dim float32 vectors:\n\n| Operation | Pure Python | Rust core |\n|---|---:|---:|\n| `add` (1 vec) | 1.2 ms | 0.18 ms |\n| `search` k=10, ef=64 | 11 ms | 1.7 ms |\n| `commit` (full rewrite) | 920 ms | 140 ms |\n| File size | 612 MB | 612 MB |\n\nRun the bench yourself: `python -m vectorlite.bench --n 100000`.\n\n## Versioning and stability\n\nWe follow semver strictly. The on-disk format has a version byte. Old format `.vli` files are auto-migrated on first open in a newer version; we have NEVER required a manual migration step in 0.x and we don't intend to.\n\nThe Python API for `Index`, `Index.add`, `Index.search`, `Index.commit` is frozen for 0.x. Internal modules (`vectorlite.codec`, `vectorlite.hnsw`) are not stable and you should not import from them.\n\n## Project status and roadmap\n\n- v0.5 (2026-Q2): live-update HNSW (no `commit` required), better filter pushdown\n- v0.6 (2026-Q3): scalar quantization (int8) \u2014 should cut file size 4x\n- v1.0 (2026-Q4): API freeze, long-term-support release\n\n## Contributing\n\nPRs welcome. Please:\n- Open an issue first for non-trivial changes.\n- Run `make test` and `make lint` (these run in Docker so you don't need a Rust toolchain locally for most changes).\n- Add a changelog entry.\n\n## License\n\nApache 2.0. See LICENSE.\n\n## Credits\n\nBuilt by Maya Lin, Devraj Rao, and the rest of the vectorlite team. Inspired by FAISS, hnswlib, and a frustration with running production Pinecone bills.\n",
+  "chunks": [],
+  "existing_labels": [],
+  "extraction_metadata": {
+    "tool": "raw-md",
+    "confidence": 1.0,
+    "warnings": []
+  },
+  "publication_hints": {
+    "file_mtime": "2026-04-27T13:37:05.170798+00:00"
+  },
+  "context": {
+    "project_kb_size": 5,
+    "siblings_hint": []
+  }
+}

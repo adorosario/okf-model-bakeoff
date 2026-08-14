@@ -1,0 +1,28 @@
+{
+  "document_id": "adversarial_minimal_globex",
+  "project_id": 2,
+  "page_id": 999,
+  "source": {
+    "type": "md",
+    "filename": "adversarial_minimal.md",
+    "uri": "file:///app/bench/sources/adversarial_minimal.md",
+    "mimetype": "text/markdown",
+    "bytes": 904,
+    "sha256": "910ea95e9a43033568337a454478b9167dc3145432593801179eeba5ecaaa138"
+  },
+  "full_text": "# Globex Industries \u2014 Model 7 Wrench Return Policy\n\n*Published: 2026-04-20 \u2014 Author: Globex Industries, Operations Team*\n\nThis document covers Globex Industries' return policy for the Model 7\nadjustable wrench in 2026.\n\n## Q: What is the return window for the Model 7 wrench?\n30 days from delivery, no questions asked. The wrench must be in unused\ncondition with the original packaging.\n\n## Q: How do I start a return?\nEmail returns@globex.example.com with your order number and serial.\n\n## Q: Are international returns supported?\nNo, US and Canada only at this time. Customers in other regions should\ncontact their regional reseller.\n\n## Q: Who pays for return shipping?\nGlobex provides a prepaid label for defective items. For change-of-mind\nreturns the customer pays return shipping.\n\n## Q: How long until I get my refund?\nRefunds are issued within 5 business days of receiving the returned item.\n",
+  "chunks": [],
+  "existing_labels": [],
+  "extraction_metadata": {
+    "tool": "raw-md",
+    "confidence": 1.0,
+    "warnings": []
+  },
+  "publication_hints": {
+    "file_mtime": "2026-04-27T14:38:52.925784+00:00"
+  },
+  "context": {
+    "project_kb_size": 5,
+    "siblings_hint": []
+  }
+}

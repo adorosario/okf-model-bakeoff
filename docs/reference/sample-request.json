@@ -1,0 +1,29 @@
+{
+  "document_id": "01HX0000000000000000000001",
+  "project_id": 1,
+  "page_id": 100,
+  "source": {
+    "type": "md",
+    "filename": "faq-billing.md",
+    "uri": "file:///app/bench/sources/faq_billing.md",
+    "mimetype": "text/markdown",
+    "bytes": 4423,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "full_text": "# Billing FAQ\n\n## How do I update my payment method?\nGo to Settings → Billing → Payment Method. We accept Visa, Mastercard, and ACH for US customers.\n\n## When am I charged?\nMonthly plans bill on the calendar day you signed up. Annual plans bill on the anniversary of your signup date. Failed charges retry every 3 days for 9 days before downgrading.\n\n## Can I get a refund?\nYes, within 14 days of the charge for any reason. Email billing@customgpt.ai with the invoice number. Refunds reach your card within 5–7 business days.\n\n## What happens if I exceed my plan's quota?\nFor the Starter and Pro plans, additional usage is metered at $0.002 per 1K tokens for retrieval and $0.005 per chat turn. Enterprise plans negotiate flat overage caps in the MSA.\n\n## How do I downgrade my plan?\nDowngrade takes effect at the end of your current billing cycle so you don't lose paid days. Settings → Billing → Change Plan → Downgrade.\n\n## Do you offer non-profit pricing?\nYes. Verified 501(c)(3)s and equivalent international non-profits get 30% off any plan. Contact billing@customgpt.ai with your registration number.\n\n## Can I get an invoice instead of a card charge?\nAvailable on Pro Annual and Enterprise plans. Net-30 by default; longer terms negotiable. Required: a signed MSA and a W-9 (US) or W-8BEN (non-US).\n\n## What happens if my card fails?\nWe retry 3 times over 9 days, send you an email at each retry, then downgrade your plan to read-only on day 10. Knowledge bases stay intact; you can re-upload payment any time to restore.\n\n## Is there a free tier?\nYes. The Free plan includes 50 chat turns/month, one knowledge base, and basic retrieval. No card required. Upgrade any time without losing data.\n\n## How do I cancel?\nSettings → Billing → Cancel Plan. Your data is retained for 30 days after cancellation in case you change your mind. After 30 days, all KBs and conversations are permanently deleted.\n",
+  "chunks": [],
+  "existing_labels": ["billing", "faq", "subscription", "refund-policy"],
+  "extraction_metadata": {
+    "tool": "manual",
+    "confidence": 1.0,
+    "warnings": []
+  },
+  "publication_hints": {
+    "file_mtime": "2026-04-27T00:00:00+00:00"
+  },
+  "context": {
+    "project_kb_size": 1,
+    "siblings_hint": []
+  },
+  "cost_tier": "medium"
+}

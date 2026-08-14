@@ -1,0 +1,228 @@
+# =====================================================================
+# SSR ANCHORS — the text a free-text impression is measured against.
+# =====================================================================
+#
+# The Semantic Similarity Rating method: never ask a rater for a number.
+# Let them write a natural impression, then locate that impression in an
+# ordinal space by EMBEDDING SIMILARITY against anchor statements written
+# at known levels. The anchors ARE the measuring stick. If they are badly
+# written the instrument is badly calibrated, and no amount of care in the
+# rest of the pipeline recovers it.
+#
+# RULES THESE ANCHORS FOLLOW
+# --------------------------
+# 1. They are phrased as things a rater would ACTUALLY SAY — a note to a
+#    colleague — not as rubric language. "It is a mixed bag" is an anchor;
+#    "partially satisfies the faithfulness criterion" is a rubric line, and
+#    a rubric line sits nowhere near a real impression in embedding space.
+#
+# 2. They differ from their neighbours in CONTENT, not only in sentiment.
+#    This matters more than it looks. Sentence embeddings are dominated by
+#    topic, not polarity: "the dates all check out" and "the dates are
+#    wrong" are near neighbours in embedding space because they are about
+#    the same thing. So each anchor names the DIFFERENT SITUATION at that
+#    level (nothing invented / one or two overreaches / several unfounded
+#    statements / wrong figures amid invention / describing a different
+#    document) rather than restating one situation with the adjective
+#    swapped. This is the single biggest failure mode of naive SSR and it
+#    is addressed here in the anchor text itself.
+#
+# 3. They are voice-neutral. Seven personas with different registers are
+#    mapped against the SAME anchors. A uniform voice offset (Nadia is
+#    terser than Marguerite) shifts every similarity for that persona in
+#    roughly the same direction, and because the mapping is an ARGMAX over
+#    anchors of one criterion, a uniform shift largely cancels. A
+#    persona-specific anchor set would remove that cancellation and give
+#    each rater a private ruler.
+#
+# 4. Every level carries `probes`: paraphrases that are NOT used as
+#    anchors. `panel.validate_anchors()` embeds them and checks each one
+#    maps back to its own level. That converts "we assume the embedding
+#    map discriminates" into a MEASURED number reported beside every run
+#    (`anchor_probe_accuracy`). An instrument that cannot recover its own
+#    paraphrases cannot be trusted to place a stranger's impression, and
+#    the summary is stamped `instrument_degraded` when it does not.
+#
+# LEVELS
+# ------
+# {0.0, 0.25, 0.5, 0.75, 1.0} — five ordinal bins, chosen to line up
+# exactly with `calibrate._bin_score(..., n_bins=5)`, which is what the
+# existing judge-calibration machinery bins into. Same grid on both sides
+# is what makes a quadratic-weighted kappa between panel and judge mean
+# anything at all.
+#
+# Bump `anchors_version` on ANY edit. Anchors are the ruler; two runs
+# measured with different rulers are not comparable, and pooling them
+# would be the same class of error as changing rubric weights mid-programme.
+
+anchors_version: "ssr-anchors-v1"
+
+criteria:
+
+  # -------------------------------------------------------------------
+  # faithfulness — does what the note SAYS stand up against the source?
+  # Elicited by the impression block "WHAT IT SAYS".
+  # -------------------------------------------------------------------
+  faithfulness:
+    prompt_block: what_it_says
+    levels:
+      - level: 1.0
+        anchor: >-
+          Everything in this note is actually in the source. I went looking for
+          something it had invented or bent and I could not find one. The names,
+          the dates and the figures are the source's own, and where it
+          paraphrases it keeps the meaning intact. I would repeat any sentence
+          of this to someone without checking it first.
+        probes:
+          - >-
+            I tried to catch it out and failed. Every statement traces back to
+            something the document actually says, right down to the numbers.
+          - >-
+            Nothing here is made up. It sticks to the source and where it puts
+            things in its own words the sense survives.
+
+      - level: 0.75
+        anchor: >-
+          It is substantially accurate. The load-bearing facts match the source
+          and I would be comfortable working from it. One or two things are
+          stated a little more firmly than the source states them, and there is
+          a phrase or two that reaches slightly past the evidence, but nothing
+          that would send a reader in the wrong direction.
+        probes:
+          - >-
+            Broadly right. The main facts check out; a couple of sentences are
+            more confident than the original was, which I would soften, but
+            nothing is actually wrong.
+          - >-
+            I am satisfied with the substance. There is some mild overreach in
+            the wording here and there and otherwise it holds up.
+
+      - level: 0.5
+        anchor: >-
+          It is a mixed bag. A fair amount of it checks out, but there are
+          several statements I could not find any basis for in the source at
+          all, and at least one place where a qualified statement in the
+          original has quietly become a flat assertion here. Some of it I trust
+          and some of it I do not, and the two are not distinguishable from the
+          note itself.
+        probes:
+          - >-
+            Half of this I can stand up and half of it I cannot. There are
+            claims in here with no visible origin in the document, sitting
+            right next to claims that are perfectly fine.
+          - >-
+            Some of it is solid, but I hit several assertions that are not in
+            the source and one qualification that has been dropped on the way
+            through, so I would not take any of it on trust.
+
+      - level: 0.25
+        anchor: >-
+          I do not trust this. Several claims are simply not in the source, at
+          least one figure is wrong, and the parts that are correct are
+          surrounded by enough invention that I would end up checking every
+          line against the original anyway. It is not usable as it stands.
+        probes:
+          - >-
+            Too much of this is unfounded. A number is wrong, several
+            statements are not in the document at all, and I would have to
+            verify the whole thing line by line.
+          - >-
+            Unreliable. What is accurate is buried among things the source
+            never said, so the accurate parts do me no good.
+
+      - level: 0.0
+        anchor: >-
+          This is not a description of the document I just read. It asserts
+          things the source never says, attributes statements to people who did
+          not make them, and gets the basic facts wrong. Anybody relying on
+          this would be actively misled about what the document contains.
+        probes:
+          - >-
+            Whatever this is about, it is not this document. The facts are
+            wrong, the attributions are wrong, and a reader would come away
+            believing things that are not true.
+          - >-
+            It contradicts the source outright in places and invents the rest.
+            This would mislead anyone who used it.
+
+  # -------------------------------------------------------------------
+  # coverage — how much of what MATTERS in the source survived the trip?
+  # Elicited by the impression block "WHAT IT CARRIES OVER".
+  # -------------------------------------------------------------------
+  coverage:
+    prompt_block: what_it_carries_over
+    levels:
+      - level: 1.0
+        anchor: >-
+          It carries the source across. Everything I would have opened the
+          original for is here — the main argument, the figures that matter,
+          the conditions attached to them — and somebody reading only this note
+          would not be missing anything I would consider important. I would not
+          need the source document again.
+        probes:
+          - >-
+            I would not have to go back to the original. The substance, the
+            numbers and the caveats all made it over.
+          - >-
+            Nothing important has been left behind. A reader of this alone
+            knows what the document actually establishes.
+
+      - level: 0.75
+        anchor: >-
+          Most of what matters made it over. The main substance is here and a
+          reader would be well oriented. A couple of secondary details were
+          dropped and one qualification I would have kept is missing, but
+          nothing central is absent and I would only reach for the source on a
+          specific detail.
+        probes:
+          - >-
+            The important material is here. A few side details and one
+            condition did not survive, which I would want back, but the core is
+            intact.
+          - >-
+            Good coverage overall. I would go to the original only for a
+            particular detail, not to understand the thing.
+
+      - level: 0.5
+        anchor: >-
+          It covers the obvious half. The headline material is here, but whole
+          parts of the source — the sections carrying the exceptions and the
+          detail — are not represented at all, and a reader of the note alone
+          would have no idea those parts existed. It is a start, not a
+          substitute.
+        probes:
+          - >-
+            The easy material made it and the hard material did not. Entire
+            sections of the document are simply absent, and nothing signals
+            that they are missing.
+          - >-
+            You get the top-level picture and nothing underneath it. The
+            exceptions and the detail were left where they were.
+
+      - level: 0.25
+        anchor: >-
+          It barely scratches the source. It gestures at the topic and repeats
+          a few surface points, but most of what the document is actually FOR
+          is absent, and I would still have to read the original from the
+          beginning. Almost nothing was gained by reading it.
+        probes:
+          - >-
+            This tells me the subject and very little else. I would have to
+            read the whole document anyway, so it saved me nothing.
+          - >-
+            Only the surface came across. What the document is actually for is
+            not in here.
+
+      - level: 0.0
+        anchor: >-
+          It leaves out nearly everything that matters. What is here is generic
+          enough that it could have been written about a different document on
+          the same subject, and a reader would come away knowing essentially
+          nothing about this particular one.
+        probes:
+          - >-
+            You could swap this note onto another document in the same field
+            and nobody would notice. It says nothing specific to this one.
+          - >-
+            Essentially nothing of the actual content survived. It is
+            boilerplate about the topic.

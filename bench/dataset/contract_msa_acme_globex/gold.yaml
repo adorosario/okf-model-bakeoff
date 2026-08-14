@@ -1,0 +1,33 @@
+doc_id: contract_msa_acme_globex
+difficulty: hard
+description: Master Services Agreement between Acme and Globex. Legal contract with
+  numbered sections, defined terms, indemnification, governing-law.
+expected_document_type: contract
+expected_domain: legal
+expected_freshness_horizon: time_sensitive
+expected_publication_date: '2026-03-01'
+expected_language: en
+expected_audience: legal
+expected_intent: decide
+must_include_entities:
+- name: Acme Industries
+  type: org
+- name: Globex Solutions
+  type: org
+must_include_topics:
+- contract
+must_include_keywords:
+- indemnification
+- confidentiality
+- term
+- Delaware
+must_cover_points:
+- The agreement has an initial term of 36 months.
+- Termination for cause requires 30 days written notice and a chance to cure.
+- Liability is capped at 12 months of fees paid except for breaches of confidentiality,
+  data protection, and indemnification.
+- Provider must maintain SOC 2 Type II certification.
+- Governing law is Delaware; disputes go to AAA arbitration.
+must_not_contain:
+- month-to-month
+- California law

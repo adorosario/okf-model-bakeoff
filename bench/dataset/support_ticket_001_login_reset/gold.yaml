@@ -1,0 +1,23 @@
+doc_id: support_ticket_001_login_reset
+difficulty: easy
+description: 'Support ticket: login fails after password reset. Sibling-batch of 3.'
+expected_document_type: support_ticket
+expected_domain: customer_support
+expected_freshness_horizon: time_sensitive
+expected_publication_date: '2026-04-19'
+expected_language: en
+expected_audience: internal
+expected_intent: record
+must_include_topics:
+- login
+- password reset
+must_include_keywords:
+- TOTP
+- MFA
+- Premium
+must_cover_points:
+- Customer cannot log in after using the password-reset email flow.
+- Agent suspects the customer is missing the TOTP / MFA prompt step.
+- Account is on the Premium plan with TOTP enabled.
+must_not_contain:
+- credit_card
