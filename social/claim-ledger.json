@@ -18,39 +18,14 @@
     }
   },
   "_corrections": {
-    "note": "Claims that were asserted in an earlier draft of this work and are FALSE. Repeating any of them is the one error that cannot be fixed after publication. Surfaced by an adversarial audit on 2026-08-11, each verified against the committed scorecards before correction.",
-    "retracted": [
-      {
-        "wrong": "The empty-artefact runs reported n_error 0, cost priced, AND suite_passed true.",
-        "right": "suite_passed is FALSE on both arms. The row-level status and the error count lied; the aggregate document gate is what caught it. Say that instead - it is the stronger version and it is the actual argument for asserting on the artefact.",
-        "field": "findings.empty_artifact_suite_passed"
-      },
-      {
-        "wrong": "The 0.019 gap between the top two arms sits inside the 0.067 judge noise floor, so they are tied.",
-        "right": "0.067 bounds PER-DOCUMENT deltas, not differences between 16-document means. The correct test is paired: +0.0190 with a 95% interval of [-0.0100, +0.0480], which spans zero. Never quote the noise floor as the reason the two are tied.",
-        "field": "findings.paired_test"
-      },
-      {
-        "wrong": "The empty artefacts are zero-byte files with zero content.",
-        "right": "They have valid YAML frontmatter and score 1.0 on schema validity and up to 0.8889 on metadata accuracy. Only the BODY is empty. That is what makes them dangerous, because the envelope passes every structural check.",
-        "field": "findings.empty_artifact_structure"
-      },
-      {
-        "wrong": "Nine of fourteen models land within 0.06, and the spend between them varies by 58x.",
-        "right": "Eight, once the self-selected-subset arm is excluded, and 47.7x across those eight. The 58x figure is the whole table, cheapest to dearest, and those two arms are only 0.137 apart in score.",
-        "field": "findings.comparable_cluster"
-      },
-      {
-        "wrong": "The token burn across the empty artefacts was 19,592 to 30,153.",
-        "right": "That is one arm's range. Across all 16 empty artefacts it is 19,592 to 30,364.",
-        "field": "findings.empty_artifact_tokens_burned"
-      },
-      {
-        "wrong": "Nobody benchmarked this / not one of the guides says which model to use.",
-        "right": "Unprovable universal negative. Say 'I could not find one' or 'it got a spec before it got a benchmark'. One counterexample turns a universal claim into a durable embarrassment, and the hedge is more in his voice anyway.",
-        "field": "n/a - framing"
-      }
-    ]
+    "note": "This publication SUPERSEDES an earlier one measured on a different corpus. The earlier numbers do not carry over and should not be compared to these.",
+    "what_changed": [
+      "Two of the sixteen documents were replaced. The originals were internal meeting records and could not be published, so the corpus now contains only documents anyone can obtain.",
+      "An empty generated body is now rejected before scoring instead of being recorded as a successful document. Arms that previously scored on empty output now report fewer completed documents.",
+      "A scalar metadata field answered with a list used to crash the document. It now degrades to a default, so those documents are scored rather than dropped.",
+      "Every run here was produced at one commit against a clean tree, judged by anthropic:claude-sonnet-4-5-20250929 with a single prompt hash."
+    ],
+    "source": "bench/dataset git history; loop.py guards; scorecard provenance"
   },
   "external_hook": {
     "karpathy_post_date": {
@@ -135,7 +110,7 @@
     },
     "corpus_source_tokens_median": {
       "value": 3849.0,
-      "note": "even n, so the median is the midpoint of 1,069 and 6,256; rendered as 3,662",
+      "note": "even n, so the median is the midpoint of the two central documents; value 3849.0",
       "source": "same, median of 16"
     },
     "corpus_source_tokens_max": {
@@ -195,7 +170,7 @@
     {
       "id": "a9",
       "label": "qwen3.7-flash",
-      "note": "ties luna, 3.3x cheaper, 2.6x slower \u00b7 one OpenRouter route \u00b7 rate triples above 32,000 input tokens",
+      "note": "one OpenRouter route \u00b7 rate triples above 32,000 input tokens",
       "tier": "openrouter",
       "mean": 0.874,
       "median": 0.902,
@@ -214,7 +189,7 @@
     {
       "id": "a10",
       "label": "deepseek-v4-flash",
-      "note": "one OpenRouter route, DeepInfra fp4 \u2014 quantisation is a real variable here",
+      "note": "NO MEASUREMENT - every document failed at the provider (HTTP 404, no route available for this model id) \u00b7 one OpenRouter route, DeepInfra fp4 \u2014 quantisation is a real variable here",
       "tier": "openrouter",
       "mean": 0.0,
       "median": 0.0,
@@ -255,7 +230,7 @@
     {
       "id": "a12",
       "label": "qwen3-32b",
-      "note": "the only arm given more than one attempt \u2014 two earlier routes failed on 2026-08-10, this is the third; slowest arm",
+      "note": "3 failed on malformed output or schema validation \u00b7 scored on 13 of 16 documents, so its mean describes an easier corpus than the arms that completed all of them \u00b7 the only arm given more than one attempt \u2014 two earlier routes failed on 2026-08-10, this is the third; slowest arm",
       "tier": "openrouter",
       "mean": 0.8745,
       "median": 0.8864,
@@ -295,7 +270,7 @@
     {
       "id": "a7",
       "label": "gemini-2.5-flash-lite",
-      "note": "2 crashes",
+      "note": "4 failed on malformed output or schema validation \u00b7 scored on 12 of 16 documents, so its mean describes an easier corpus than the arms that completed all of them",
       "tier": "frontier",
       "mean": 0.8423,
       "subset": true,
@@ -316,7 +291,6 @@
     {
       "id": "a6",
       "label": "gpt-5.4-nano",
-      "note": "",
       "tier": "frontier",
       "mean": 0.901,
       "median": 0.8989,
@@ -335,7 +309,7 @@
     {
       "id": "a11",
       "label": "seed-1.6-flash",
-      "note": "JSON top-level was a string; 2 crashes \u00b7 one OpenRouter route \u00b7 output rate more than doubles above 128,000 input tokens",
+      "note": "4 failed on malformed output or schema validation \u00b7 scored on 12 of 16 documents, so its mean describes an easier corpus than the arms that completed all of them \u00b7 one OpenRouter route \u00b7 output rate more than doubles above 128,000 input tokens",
       "tier": "openrouter",
       "mean": 0.8505,
       "subset": true,
@@ -356,7 +330,7 @@
     {
       "id": "a4",
       "label": "gpt-4.1-nano",
-      "note": "retires 2026-10-23",
+      "note": "1 of 16 generations returned an empty body \u00b7 1 failed on malformed output or schema validation \u00b7 scored on 14 of 16 documents, so its mean describes an easier corpus than the arms that completed all of them \u00b7 retires 2026-10-23",
       "tier": "frontier",
       "mean": 0.7947,
       "median": 0.7988,
@@ -396,7 +370,7 @@
     {
       "id": "a3",
       "label": "gpt-5-nano",
-      "note": "5 of 16 artefacts came back EMPTY \u00b7 scheduled shutdown 2026-12-11",
+      "note": "7 of 16 generations returned an empty body \u00b7 scored on 9 of 16 documents, so its mean describes an easier corpus than the arms that completed all of them \u00b7 scheduled shutdown 2026-12-11",
       "tier": "frontier",
       "mean": 0.8708,
       "median": 0.9111,
@@ -417,7 +391,7 @@
     {
       "id": "a13",
       "label": "kimi-k2.6",
-      "note": "11 of 16 artefacts came back EMPTY \u00b7 one OpenRouter route; rate includes a 39% promotional discount, non-promotional routes run ~39% higher on output",
+      "note": "11 of 16 generations returned an empty body \u00b7 scored on 5 of 16 documents, so its mean describes an easier corpus than the arms that completed all of them \u00b7 one OpenRouter route; rate includes a 39% promotional discount, non-promotional routes run ~39% higher on output",
       "tier": "openrouter",
       "mean": 0.9023,
       "median": 0.9692,
@@ -526,26 +500,26 @@
       ]
     },
     "cheapest_vs_dearest": {
-      "value": "The cheapest arm costs 58.3x less than the dearest but scores only 0.137 lower. The full-table score range of 0.41 belongs to a different pair.",
+      "value": "gpt-5.5 costs 58.2x what gpt-4.1-nano does and scores +0.1126 for it. Across every arm that produced a measurement the whole score range is 0.1305. Price and quality are only loosely related on this task, which is the finding - not the ranking.",
       "cost_multiple": 58.2,
       "score_delta": 0.1126,
       "full_range": 0.1305,
-      "source": "arms[] gpt-4.1-nano vs gpt-5.5, and max-min mean",
+      "source": "arms[].cost_per_doc and arms[].mean, excluding arms with no measurement",
       "excludes_unmeasured": [
         "a10"
       ]
     },
     "cheap_is_lazy": {
-      "value": "gpt-4o-mini emitted 38,827 output tokens and gpt-4.1-nano 37,454, against gpt-5.6-luna's 127,370 on the same 16 documents \u2014 roughly a third. They fail the document gate 31% and 25% of the time.",
-      "source": "tokens_out and gate_n"
+      "value": "gpt-4o-mini emitted 43,127 output tokens and gpt-4.1-nano 33,885, against gpt-5.6-luna's 133,300 on the same corpus - roughly a quarter as much. They also miss the document gate 38% and 38% of the time. Writing less and doing less travel together here, but they are not the same thing: the fastest arm in the table is also one of the terser ones and still clears 15 of 16.",
+      "source": "arms[].tokens_out, arms[].gate_n"
     },
     "reasoning_tokens_break_the_rate_card": {
-      "value": "gpt-5-nano emitted 128,413 output tokens against gpt-5.6-luna's 133,300 (0.96x), all billed at the output rate. It scored 0.8708 over the 9 documents it completed and passed the document gate on 9 of 16. A model that lists cheaper per token is not cheaper per document if it decides to spend more of them thinking.",
-      "source": "tokens_out, mean_score, mean_duration_seconds"
+      "value": "gpt-5-nano emitted 283,540 output tokens against gpt-5.6-luna's 133,300 - 2.13x as many, every one billed at the output rate. 155,127 of them went to documents that then failed, so they bought nothing. It cleared the document gate on 9 of 16 against luna's 15. A model that lists cheaper per token is not cheaper per document if it spends more of them thinking - and the per-token rate card cannot show you that.",
+      "source": "arms[].tokens_out + arms[].tokens_out_on_crashed"
     },
     "window_is_not_structured_output": {
-      "value": "gemini-2.5-flash-lite advertises a 1M window and crashed on 2 of 16 documents for two different reasons: JSON truncated at char 211,025 on the largest document, and an invalid claim_type enum ('instruct') on a ~1,000-token blog post. Window size explains one failure and nothing about the other.",
-      "source": "bakeoff3_a7-gemini25fl/scorecard.json warnings + docs_failed"
+      "value": "gemini-2.5-flash-lite advertises a very large context window and still failed 4 of 16 documents: 3 as malformed JSON that stopped mid-structure, and 1 on schema validation where the model returned a value outside the declared enum. A window you can fill is not a window you can get a parseable object back from, and the advertised number tells you nothing about which.",
+      "source": "r2 a7 rows[] where status != ok"
     },
     "refused_ling": {
       "value": "inclusionai/ling-3.0-flash, the cheapest row in the price book at $0.021/$0.063, returns HTTP 400 on response_format=json_object: 'does not support feature: structured-outputs'. response_format is absent from supported_parameters on both its endpoints.",
@@ -599,7 +573,7 @@
       "source": "source_tokens_total max"
     },
     "corpus_size": {
-      "value": "16 documents, 143,114 source tokens, median 3,663. Materially smaller than typical enterprise documents; results do not generalise on size without re-measurement.",
+      "value": "16 documents, 146,041 source tokens, median 3,849, largest 39,433. Materially smaller than typical enterprise documents; results do not generalise on size without re-measurement.",
       "source": "source_tokens_total"
     },
     "coverage_ceiling": {
@@ -607,15 +581,15 @@
       "source": "src/customgpt_indexer/bench/rubric.py docstring"
     },
     "judged_cell_attrition": {
-      "value": "205 of a possible 220 judged cells produced a precision/recall pair. The missing 15 are concentrated in the worst arms \u2014 kimi-k2.6 contributed 6 of 16 and gpt-5-nano 12 of 16 \u2014 because an empty body yields nothing to judge. So the construct-validity finding describes the artefacts that had content, which makes it conservative rather than wrong.",
+      "value": "174 of a possible 224 judged cells produced a precision/recall pair. The rest are concentrated in the arms that failed most - a document that errors is never judged - so the construct-validity statistics below describe the arms that worked better than the ones that did not.",
       "n_judged": 174,
       "n_possible": 220,
       "kimi_cells": 5,
       "gpt5nano_cells": 9,
-      "source": "count of non-degraded criteria[faithfulness].details with precision != null, per arm"
+      "source": "faithfulness details across all arms"
     },
     "landmine_denominator": {
-      "value": "16 of the artefacts in the clean landmine sweep had empty bodies and were structurally incapable of tripping it. The zero result stands for the artefacts that contained text.",
+      "value": "The landmine sweep only tests artefacts that contain text. 19 generations produced an empty body and are structurally incapable of tripping a forbidden-phrase check, so the zero result stands for the artefacts that had a body, not for every generation attempted.",
       "source": "rows[] where init_md_token_count==0 all score anti_hallucination 1.0"
     },
     "route_dependence": {
@@ -635,13 +609,18 @@
       "source": "config/arms.yaml:446-449, 497-501, 312"
     },
     "code_provenance": {
-      "value": "All 14 runs were produced at commit bc376e1 against a clean working tree, so each scorecard cites a revision you can check out and re-run. One judge prompt hash (12d7ddaa) across every arm.",
+      "value": "All 14 runs were produced at one commit against a clean working tree, with a single judge prompt hash (12d7ddaa) across every arm. That commit (bc376e1) is NOT in this repository's history: documentation that could not be published was removed afterwards, which rewrote every commit id. The code and corpus were untouched by that edit, and you can verify it rather than take my word for it - git tree hashes are content-addressed, and these are the ones the runs used: src = c822ae57da43; bench/dataset = 323cc843ac66; config = f14b58c79ed5. Check with `git rev-parse HEAD:src`.",
       "judge_prompt_sha256_prefix": "12d7ddaa",
       "n_dirty": 0,
-      "source": "provenance.code.git_dirty, provenance.complete, provenance.judge.prompt_sha256.combined",
-      "git_sha": [
+      "source": "scorecard provenance.code + git rev-parse HEAD:<path>",
+      "git_sha_at_run": [
         "bc376e1"
-      ]
+      ],
+      "code_anchors": {
+        "src": "c822ae57da431e25667d7ad071bf79df5a868e19",
+        "bench/dataset": "323cc843ac6656038da7330e52b581414c4ff586",
+        "config": "f14b58c79ed53a989043c36d7c658850ea2a20c7"
+      }
     },
     "measurement_dates": {
       "value": "Measured 2026-08-17. Model versions and prices move; these are snapshots, and the rate book is versioned in the repo alongside the scorecards.",

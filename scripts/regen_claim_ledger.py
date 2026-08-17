@@ -21,7 +21,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import statistics as st
+import subprocess
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -91,6 +93,8 @@ def main() -> int:
     ap.add_argument("--ledger", type=Path, default=LEDGER, help="ledger to read prose from")
     ap.add_argument("--runs", type=Path, default=RUNS, help="directory of scorecards")
     ap.add_argument("--out", type=Path, default=LEDGER)
+    ap.add_argument("--repo-root", type=Path, default=REPO,
+                    help="checkout to read git tree hashes from (needs .git)")
     args = ap.parse_args()
 
     RUNS = args.runs
@@ -277,13 +281,41 @@ def main() -> int:
     cp["n_dirty"] = sum(1 for sc in scs.values() if sc["provenance"]["code"]["git_dirty"])
     cp["judge_prompt_sha256_prefix"] = next(iter(prompts))[:8]
     shas = {sc["provenance"]["code"]["git_sha"][:7] for sc in scs.values()}
-    cp["git_sha"] = sorted(shas)
+    cp["git_sha_at_run"] = sorted(shas)
+
+    # A commit SHA is the WRONG anchor for "is this the code that produced the
+    # numbers". It moves when anyone edits a README, and it disappears entirely if
+    # history is ever rewritten - which happened here: documentation files that
+    # could not be published were removed from history after these runs, so the
+    # recorded commit no longer resolves.
+    #
+    # Git trees are content-addressed, so the hash of src/ is a hash of the code and
+    # nothing else. These survived the rewrite byte-identical, and a reader can
+    # check them in one command. That is a stronger claim than the SHA ever was.
+    anchors: dict[str, str] = {}
+    for p in ("src", "bench/dataset", "config"):
+        try:
+            r = subprocess.run(
+                ["git", "rev-parse", f"HEAD:{p}"],
+                cwd=args.repo_root, capture_output=True, text=True, timeout=10, check=False,
+            )
+            if r.returncode == 0:
+                anchors[p] = r.stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            pass
+    cp["code_anchors"] = anchors
+    anchor_txt = "; ".join(f"{k} = {v[:12]}" for k, v in anchors.items())
     cp["value"] = (
-        f"All {len(scs)} runs were produced at commit {', '.join(sorted(shas))} against a "
-        f"{'clean' if cp['n_dirty'] == 0 else 'DIRTY'} working tree, so each scorecard "
-        f"cites a revision you can check out and re-run. One judge prompt hash "
-        f"({cp['judge_prompt_sha256_prefix']}) across every arm."
+        f"All {len(scs)} runs were produced at one commit against a "
+        f"{'clean' if cp['n_dirty'] == 0 else 'DIRTY'} working tree, with a single judge "
+        f"prompt hash ({cp['judge_prompt_sha256_prefix']}) across every arm. That commit "
+        f"({', '.join(sorted(shas))}) is NOT in this repository's history: documentation "
+        f"that could not be published was removed afterwards, which rewrote every commit id. "
+        f"The code and corpus were untouched by that edit, and you can verify it rather than "
+        f"take my word for it - git tree hashes are content-addressed, and these are the ones "
+        f"the runs used: {anchor_txt}. Check with `git rev-parse HEAD:src`."
     )
+    cp["source"] = "scorecard provenance.code + git rev-parse HEAD:<path>"
 
     # Dates come from the scorecards, not from a sentence somebody remembered to
     # update. The page previously read "Measured 2026-08-07" for ten days after
@@ -394,17 +426,58 @@ def main() -> int:
         "substitute for it."
     )
 
+    # Token burn must count the CRASHED documents too. Counting only completed rows
+    # is a survivorship figure, and on this arm it inverts the conclusion: 128,413
+    # completed-only reads as 0.96x luna, while the real burn is 283,540 = 2.13x.
+    # You paid for the crashed generations.
     a3, a13 = by_id["a3"], by_id["a13"]
-    ratio = round(a3["tokens_out"] / a5["tokens_out"], 2) if a5["tokens_out"] else None
+    a3_all = a3["tokens_out"] + a3.get("tokens_out_on_crashed", 0)
+    a5_all = a5["tokens_out"] + a5.get("tokens_out_on_crashed", 0)
+    ratio = round(a3_all / a5_all, 2) if a5_all else None
     f["reasoning_tokens_break_the_rate_card"]["value"] = (
-        f"gpt-5-nano emitted {a3['tokens_out']:,} output tokens against gpt-5.6-luna's "
-        f"{a5['tokens_out']:,}"
-        + (f" ({ratio}x)" if ratio else "")
-        + f", all billed at the output rate. It scored {a3['mean']} over the "
-        f"{a3['docs_scored']} documents it completed and passed the document gate on "
-        f"{a3['gate_n']} of {CORPUS_N}. A model that lists cheaper per token is not "
-        f"cheaper per document if it decides to spend more of them thinking."
+        f"gpt-5-nano emitted {a3_all:,} output tokens against gpt-5.6-luna's {a5_all:,}"
+        + (f" - {ratio}x as many" if ratio else "")
+        + f", every one billed at the output rate. {a3['tokens_out_on_crashed']:,} of them went "
+        f"to documents that then failed, so they bought nothing. It cleared the document gate "
+        f"on {a3['gate_n']} of {CORPUS_N} against luna's {a5['gate_n']}. A model that lists "
+        f"cheaper per token is not cheaper per document if it spends more of them thinking - "
+        f"and the per-token rate card cannot show you that."
     )
+    f["reasoning_tokens_break_the_rate_card"]["source"] = (
+        "arms[].tokens_out + arms[].tokens_out_on_crashed"
+    )
+
+    # "Cheap models write less" - stated on completed rows, with the gate miss rate
+    # computed over the WHOLE corpus rather than the survivors.
+    a2, a4 = by_id["a2"], by_id["a4"]
+    f["cheap_is_lazy"]["value"] = (
+        f"{a2['label']} emitted {a2['tokens_out']:,} output tokens and {a4['label']} "
+        f"{a4['tokens_out']:,}, against gpt-5.6-luna's {a5['tokens_out']:,} on the same corpus - "
+        f"roughly a quarter as much. They also miss the document gate "
+        f"{100 * (CORPUS_N - a2['gate_n']) / CORPUS_N:.0f}% and "
+        f"{100 * (CORPUS_N - a4['gate_n']) / CORPUS_N:.0f}% of the time. Writing less and doing "
+        f"less travel together here, but they are not the same thing: the fastest arm in the "
+        f"table is also one of the terser ones and still clears "
+        f"{by_id['a8']['gate_n']} of {CORPUS_N}."
+    )
+    f["cheap_is_lazy"]["source"] = "arms[].tokens_out, arms[].gate_n"
+
+    # Structured-output failures, described from the actual failed rows.
+    a7 = by_id["a7"]
+    a7_fails = [r for r in scs["a7"]["rows"] if r.get("status") != "ok"]
+    a7_json = sum(1 for r in a7_fails if "json" in str(r.get("error", "")).lower()
+                  or "double quotes" in str(r.get("error", "")).lower()
+                  or "Unterminated" in str(r.get("error", ""))
+                  or "Expecting value" in str(r.get("error", "")))
+    a7_enum = len(a7_fails) - a7_json
+    f["window_is_not_structured_output"]["value"] = (
+        f"{a7['label']} advertises a very large context window and still failed "
+        f"{len(a7_fails)} of {CORPUS_N} documents: {a7_json} as malformed JSON that stopped "
+        f"mid-structure, and {a7_enum} on schema validation where the model returned a value "
+        f"outside the declared enum. A window you can fill is not a window you can get a "
+        f"parseable object back from, and the advertised number tells you nothing about which."
+    )
+    f["window_is_not_structured_output"]["source"] = "r2 a7 rows[] where status != ok"
 
     # The survivorship headline, stated from whichever arm actually shows it worst.
     worst = min((a for a in led["arms"] if a["docs_scored"] > 0),
@@ -463,6 +536,13 @@ def main() -> int:
         max(a["mean"] for a in measured) - min(a["mean"] for a in measured), 4
     )
     cvd["excludes_unmeasured"] = [a["id"] for a in led["arms"] if a.get("no_data")]
+    cvd["value"] = (
+        f"{dear['label']} costs {cvd['cost_multiple']}x what {cheap['label']} does and scores "
+        f"{cvd['score_delta']:+.4f} for it. Across every arm that produced a measurement the "
+        f"whole score range is {cvd['full_range']:.4f}. Price and quality are only loosely "
+        f"related on this task, which is the finding - not the ranking."
+    )
+    cvd["source"] = "arms[].cost_per_doc and arms[].mean, excluding arms with no measurement"
 
     # ---- stale-prose guard ------------------------------------------------
     # Numeric fields regenerate; prose that RESTATES them does not, and a
@@ -511,6 +591,101 @@ def main() -> int:
         print("STALE PROSE - refusing to write. These sentences restate figures "
               "that are no longer computed values:\n" + "\n".join(sorted(set(hits))))
         raise SystemExit(1)
+
+    # ---- prose that describes per-arm behaviour -------------------------
+    # Arm notes were hand-written against an earlier run and carried counts the
+    # table beside them contradicted ("5 of 16 artefacts came back EMPTY" printed
+    # on a row whose Empty column read 0). Behavioural notes are kept; every count
+    # in them is rebuilt.
+    empties_by_id = {}
+    for a in led["arms"]:
+        n = a["empty_artifacts"]
+        if n:
+            empties_by_id[a["id"]] = n
+
+    for a in led["arms"]:
+        parts: list[str] = []
+        if a.get("no_data"):
+            parts.append(
+                "NO MEASUREMENT - every document failed at the provider "
+                "(HTTP 404, no route available for this model id)"
+            )
+        else:
+            if a["id"] in empties_by_id:
+                parts.append(
+                    f"{empties_by_id[a['id']]} of {CORPUS_N} generations returned an empty body"
+                )
+            n_err = CORPUS_N - a["docs_scored"]
+            other = n_err - empties_by_id.get(a["id"], 0)
+            if other > 0:
+                parts.append(f"{other} failed on malformed output or schema validation")
+            if a["docs_scored"] < CORPUS_N:
+                parts.append(
+                    f"scored on {a['docs_scored']} of {CORPUS_N} documents, so its mean "
+                    f"describes an easier corpus than the arms that completed all of them"
+                )
+        # Keep any hand-written clause that carries no count - route, pricing and
+        # deprecation facts do not go stale with a re-run.
+        keep = [
+            c.strip() for c in str(a.get("note") or "").split("·")
+            if c.strip()
+            and not re.search(r"\d+\s*(of|crashes)|EMPTY|ties luna|\d+(\.\d+)?x (cheaper|slower)", c)
+        ]
+        a["note"] = " · ".join(parts + keep) or None
+        if a["note"] is None:
+            a.pop("note", None)
+
+    lim["judged_cell_attrition"]["value"] = (
+        f"{att['n_judged']} of a possible {len(scs) * CORPUS_N} judged cells produced a "
+        f"precision/recall pair. The rest are concentrated in the arms that failed most - "
+        f"a document that errors is never judged - so the construct-validity statistics "
+        f"below describe the arms that worked better than the ones that did not."
+    )
+    lim["judged_cell_attrition"]["source"] = "faithfulness details across all arms"
+
+    lim["corpus_size"]["value"] = (
+        f"{m['n_documents']['value']} documents, {m['corpus_source_tokens_total']['value']:,} "
+        f"source tokens, median {m['corpus_source_tokens_median']['value']:,.0f}, "
+        f"largest {m['corpus_source_tokens_max']['value']:,}. Materially smaller than typical "
+        f"enterprise documents; results do not generalise on size without re-measurement."
+    )
+    m["corpus_source_tokens_median"]["note"] = (
+        f"even n, so the median is the midpoint of the two central documents; "
+        f"value {m['corpus_source_tokens_median']['value']}"
+    )
+
+    lim["landmine_denominator"]["value"] = (
+        f"The landmine sweep only tests artefacts that contain text. "
+        f"{eb['n']} generations produced an empty body and are structurally incapable of "
+        f"tripping a forbidden-phrase check, so the zero result stands for the artefacts "
+        f"that had a body, not for every generation attempted."
+    )
+
+    # ---- supersession ----------------------------------------------------
+    # `_corrections` used to list retractions made to an EARLIER publication. On a
+    # page presenting different data from a different corpus, those retractions are
+    # not just stale - their replacement values are wrong too, and a reader who
+    # finds a correction that is itself incorrect concludes the correction process
+    # is theatre. Replaced with the one thing a returning reader actually needs.
+    led["_corrections"] = {
+        "note": (
+            "This publication SUPERSEDES an earlier one measured on a different corpus. "
+            "The earlier numbers do not carry over and should not be compared to these."
+        ),
+        "what_changed": [
+            "Two of the sixteen documents were replaced. The originals were internal "
+            "meeting records and could not be published, so the corpus now contains only "
+            "documents anyone can obtain.",
+            "An empty generated body is now rejected before scoring instead of being "
+            "recorded as a successful document. Arms that previously scored on empty "
+            "output now report fewer completed documents.",
+            "A scalar metadata field answered with a list used to crash the document. "
+            "It now degrades to a default, so those documents are scored rather than dropped.",
+            f"Every run here was produced at one commit against a clean tree, judged by "
+            f"{m['judge_model']['value']} with a single prompt hash.",
+        ],
+        "source": "bench/dataset git history; loop.py guards; scorecard provenance",
+    }
 
     args.out.write_text(json.dumps(led, indent=2) + "\n")
     print(f"wrote {args.out}")

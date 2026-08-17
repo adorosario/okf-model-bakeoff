@@ -201,7 +201,7 @@ def table(arms: list[dict]) -> str:
             cost = money(a["cost_per_doc"])
             per_dollar = f'{a["mean"] / a["cost_per_doc"]:.0f}'
         score = f'{a["mean"]:.4f}' + (" †" if a.get("subset") else "")
-        note = f"<small>{esc(a['note'])}</small>" if a["note"] else ""
+        note = f"<small>{esc(a['note'])}</small>" if a.get("note") else ""
         empty = (
             f'<span class="pill p-bad">{a["empty_artifacts"]} EMPTY</span>'
             if a["empty_artifacts"]
@@ -659,7 +659,7 @@ own instrument, and the first item cost us a headline number.</p>
   <li><b>The landmine sweep counted artefacts that could not fail it.</b>
   {esc(lim['landmine_denominator']['value'])}</li>
 
-  <li><b>The code that produced these runs was not committed.</b> {esc(cp['value'])}</li>
+  <li><b>Provenance of the code that produced these runs.</b> {esc(cp['value'])}</li>
 
   <li><b>Nothing here tests long context.</b> The largest document is
   {m['corpus_source_tokens_max']['value']:,} tokens, comfortably inside every candidate's window —
@@ -679,15 +679,18 @@ own instrument, and the first item cost us a headline number.</p>
 <h2>Reproduction</h2>
 <p class="note">Every figure on this page is emitted by a build script from committed run scorecards, and a
 verifier recomputes each one from the raw judged cells before publication — including the statistics,
-which are derived from the per-document rows rather than copied from a stored aggregate. Prose and
-framing are hand-written and are not covered by that verifier, which is how the two errors listed in the
-correction note below got in.</p>
-<p class="note"><b>Corrections.</b> An earlier version of this page said the empty-artefact runs
-"passed their own suite" — they did not, <code>suite_passed</code> is <code>false</code> on both — and
-argued the top-two tie by comparing a 16-document mean difference against a per-document noise floor,
-which is the wrong denominator. Both are fixed above, and the verifier now checks the first and computes
-the second. Kept here because a page arguing that unverifiable numbers are not evidence does not get to
-edit its own history quietly.</p>
+which are derived from the per-document rows rather than copied from a stored aggregate.</p>
+<p class="note">Prose is the weak point and it is worth being explicit about it. A verifier that checks
+numbers cannot check a <em>sentence</em>, and an earlier draft of this page carried a whole narrative
+from a previous run underneath a correct table. The generator now rebuilds any sentence that restates
+a figure, and refuses to write a ledger where a superseded number survives in prose — but a claim whose
+premise has quietly stopped being true is still something only a reader can catch.</p>
+<p class="note"><b>Supersession.</b> {esc(led['_corrections']['note'])} What changed:</p>
+<ul class="note">{"".join(f"<li>{esc(c)}</li>" for c in led["_corrections"]["what_changed"])}</ul>
+<p class="note">Said plainly because a page arguing that unverifiable numbers are not evidence does not
+get to edit its own history quietly. If you saw the earlier figures, they were measured on a corpus
+that included two documents this repository does not contain, which is why they are not reproducible
+here and are not repeated.</p>
 
 <div class="tblwrap">
 <table style="min-width:520px">
