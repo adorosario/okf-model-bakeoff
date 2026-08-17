@@ -446,6 +446,25 @@ def main() -> int:
     f["reasoning_tokens_break_the_rate_card"]["source"] = (
         "arms[].tokens_out + arms[].tokens_out_on_crashed"
     )
+    # Stored so the prose figures have a computed counterpart the verifier can find.
+    f["reasoning_tokens_break_the_rate_card"]["tokens_total_nano"] = a3_all
+    f["reasoning_tokens_break_the_rate_card"]["tokens_total_luna"] = a5_all
+    f["reasoning_tokens_break_the_rate_card"]["ratio"] = ratio
+
+    # Figures that legitimately appear in prose and have no scorecard counterpart:
+    # published rate-card thresholds, the doc-gate threshold, and a literal value a
+    # model returned that is quoted verbatim. Named explicitly rather than tolerated
+    # by loosening the pattern, so the exemption list is itself reviewable.
+    led["_meta"]["external_constants"] = [
+        0.75,           # doc-gate threshold, set by this benchmark
+        0.021, 0.063,   # ling-3.0-flash published rate
+        0.065, 0.26,    # qwen3.5-flash published rate
+        32000, 32_000, "32,000",     # qwen3.7-flash context tier
+        128000, "128,000",           # seed-1.6-flash context tier
+        272000, "272,000",           # gpt-5.6-luna context tier
+        40960, "40,960", 131072, "131,072",  # provider context caps
+        1.0000000000000002e308,      # the literal float one model returned instead of an object
+    ]
 
     # "Cheap models write less" - stated on completed rows, with the gate miss rate
     # computed over the WHOLE corpus rather than the survivors.
@@ -652,6 +671,17 @@ def main() -> int:
     m["corpus_source_tokens_median"]["note"] = (
         f"even n, so the median is the midpoint of the two central documents; "
         f"value {m['corpus_source_tokens_median']['value']}"
+    )
+    # This sentence carried a median from a previous corpus, so the page printed two
+    # different medians in two places. Rebuilt from the same field the other one uses.
+    lim["context_tier_pricing"]["value"] = (
+        f"Several arms are priced in context tiers and every document here sits in the "
+        f"cheapest one. At a median document of "
+        f"{m['corpus_source_tokens_median']['value']:,.0f} source tokens none of those "
+        f"thresholds bind, so the rates on this page are the bottom-tier rates. Feed these "
+        f"models longer documents and the cost column moves against you, in some cases "
+        f"steeply - which is a reason to re-measure on your own corpus rather than adopt "
+        f"this table."
     )
 
     lim["landmine_denominator"]["value"] = (

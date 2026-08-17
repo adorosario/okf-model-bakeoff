@@ -209,7 +209,8 @@ here.</p>
   <h3>The expensive model won by 0.012, and this instrument cannot tell you that is a win.</h3>
   <p><code>gpt-5.5</code> scores 0.9073 at $0.2152 per document.
   <code>gpt-5.6-luna</code> scores 0.8953 at $0.0153 —
-  <b>14.1× cheaper, twice as fast, and not separated by this measurement</b>.
+  <b>14.1× cheaper, 1.4× faster, and not
+  separated by this measurement</b>.
   Paired across the same 16 documents the difference is
   +0.0120 with a 95% confidence interval of
   <b>[-0.0353, +0.0593]</b>. The interval spans zero. With one trial per document
@@ -476,7 +477,7 @@ own instrument, and the first item cost us a headline number.</p>
   qwen3-32b is the only arm that got more than one attempt. Two earlier routes were abandoned on 2026-08-10 — one served a 40,960-token window and failed the two longest documents, one returned empty HTTP 200s — and the published figure is from the third. Every other arm was measured on a single route. That is defensible engineering and it is also an
   inconsistency in protocol, so it is stated rather than buried.</li>
 
-  <li><b>Costs generalise even worse than scores.</b> Several arms are context-tier priced and every document here sits in the cheapest tier. qwen3.7-flash triples above 32,000 input tokens; seed-1.6-flash more than doubles its output rate above 128,000; gpt-5.6-luna doubles above 272,000. At a median document of 3,662 tokens none of that binds, so the cost ranking can invert on larger documents and every multiple quoted here is a small-document number.</li>
+  <li><b>Costs generalise even worse than scores.</b> Several arms are priced in context tiers and every document here sits in the cheapest one. At a median document of 3,849 source tokens none of those thresholds bind, so the rates on this page are the bottom-tier rates. Feed these models longer documents and the cost column moves against you, in some cases steeply - which is a reason to re-measure on your own corpus rather than adopt this table.</li>
 
   <li><b>The construct-validity analysis is missing its worst cases.</b> 174 of a possible 224 judged cells produced a precision/recall pair. The rest are concentrated in the arms that failed most - a document that errors is never judged - so the construct-validity statistics below describe the arms that worked better than the ones that did not.</li>
 
@@ -490,7 +491,7 @@ own instrument, and the first item cost us a headline number.</p>
   including the smallest at 128K. This benchmark cannot adjudicate any million-token-context argument,
   in either direction.</li>
 
-  <li><b>The corpus is small and public.</b> 16 documents,
+  <li><b>The corpus is small and public - every document and its licence is listed in <a href="https://github.com/adorosario/okf-model-bakeoff/blob/main/CORPUS.md">CORPUS.md</a>, and it is not uniformly public domain.</b> 16 documents,
   146,041 source tokens, median
   3,849. Materially smaller than the enterprise documents this
   pattern gets pointed at in practice, and results do not generalise on size without re-measurement.</li>

@@ -15,7 +15,26 @@
         "cloud/deployment provider labels that reveal the production stack",
         "internal repo URLs, private Pages URLs, colleague names"
       ]
-    }
+    },
+    "external_constants": [
+      0.75,
+      0.021,
+      0.063,
+      0.065,
+      0.26,
+      32000,
+      32000,
+      "32,000",
+      128000,
+      "128,000",
+      272000,
+      "272,000",
+      40960,
+      "40,960",
+      131072,
+      "131,072",
+      1.0000000000000002e+308
+    ]
   },
   "_corrections": {
     "note": "This publication SUPERSEDES an earlier one measured on a different corpus. The earlier numbers do not carry over and should not be compared to these.",
@@ -515,7 +534,10 @@
     },
     "reasoning_tokens_break_the_rate_card": {
       "value": "gpt-5-nano emitted 283,540 output tokens against gpt-5.6-luna's 133,300 - 2.13x as many, every one billed at the output rate. 155,127 of them went to documents that then failed, so they bought nothing. It cleared the document gate on 9 of 16 against luna's 15. A model that lists cheaper per token is not cheaper per document if it spends more of them thinking - and the per-token rate card cannot show you that.",
-      "source": "arms[].tokens_out + arms[].tokens_out_on_crashed"
+      "source": "arms[].tokens_out + arms[].tokens_out_on_crashed",
+      "tokens_total_nano": 283540,
+      "tokens_total_luna": 133300,
+      "ratio": 2.13
     },
     "window_is_not_structured_output": {
       "value": "gemini-2.5-flash-lite advertises a very large context window and still failed 4 of 16 documents: 3 as malformed JSON that stopped mid-structure, and 1 on schema validation where the model returned a value outside the declared enum. A window you can fill is not a window you can get a parseable object back from, and the advertised number tells you nothing about which.",
@@ -605,7 +627,7 @@
       "source": "config/arms.yaml:525-537"
     },
     "context_tier_pricing": {
-      "value": "Several arms are context-tier priced and every document here sits in the cheapest tier. qwen3.7-flash triples above 32,000 input tokens; seed-1.6-flash more than doubles its output rate above 128,000; gpt-5.6-luna doubles above 272,000. At a median document of 3,662 tokens none of that binds, so the cost ranking can invert on larger documents and every multiple quoted here is a small-document number.",
+      "value": "Several arms are priced in context tiers and every document here sits in the cheapest one. At a median document of 3,849 source tokens none of those thresholds bind, so the rates on this page are the bottom-tier rates. Feed these models longer documents and the cost column moves against you, in some cases steeply - which is a reason to re-measure on your own corpus rather than adopt this table.",
       "source": "config/arms.yaml:446-449, 497-501, 312"
     },
     "code_provenance": {

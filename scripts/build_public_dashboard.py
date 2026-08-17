@@ -454,7 +454,8 @@ here.</p>
   <h3>The expensive model won by {f['luna_vs_baseline_gap']['value']:.3f}, and this instrument cannot tell you that is a win.</h3>
   <p><code>{esc(a1['label'])}</code> scores {a1['mean']:.4f} at {money(a1['cost_per_doc'])} per document.
   <code>{esc(a5['label'])}</code> scores {a5['mean']:.4f} at {money(a5['cost_per_doc'])} —
-  <b>{f['cost_multiple']['value']}× cheaper, twice as fast, and not separated by this measurement</b>.
+  <b>{f['cost_multiple']['value']}× cheaper, {a1['latency_s'] / a5['latency_s']:.1f}× faster, and not
+  separated by this measurement</b>.
   Paired across the same 16 documents the difference is
   {pt['mean_diff']:+.4f} with a 95% confidence interval of
   <b>[{pt['ci_low']:+.4f}, {pt['ci_high']:+.4f}]</b>. The interval spans zero. With one trial per document
@@ -666,7 +667,7 @@ own instrument, and the first item cost us a headline number.</p>
   including the smallest at 128K. This benchmark cannot adjudicate any million-token-context argument,
   in either direction.</li>
 
-  <li><b>The corpus is small and public.</b> {m['n_documents']['value']} documents,
+  <li><b>The corpus is small and public - every document and its licence is listed in <a href="https://github.com/adorosario/okf-model-bakeoff/blob/main/CORPUS.md">CORPUS.md</a>, and it is not uniformly public domain.</b> {m['n_documents']['value']} documents,
   {m['corpus_source_tokens_total']['value']:,} source tokens, median
   {m['corpus_source_tokens_median']['value']:,.0f}. Materially smaller than the enterprise documents this
   pattern gets pointed at in practice, and results do not generalise on size without re-measurement.</li>

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import statistics as st
 import sys
 from pathlib import Path
@@ -74,6 +75,7 @@ def criterion(row: dict, name: str) -> dict | None:
 
 
 def main() -> int:
+    global checks
     ledger = json.loads(LEDGER.read_text())
     arms = ledger["arms"]
 
@@ -323,6 +325,94 @@ def main() -> int:
     check("provenance.n_dirty", dirty, cp["n_dirty"])
     check("provenance.one_judge_prompt", len(prompts), 1)
     check("provenance.judge_prompt_sha", next(iter(prompts))[:8], cp["judge_prompt_sha256_prefix"])
+
+    # ---- PROSE ------------------------------------------------------------
+    # Everything above checks numeric FIELDS. Nothing above reads a sentence, and
+    # that gap once certified a page whose table was correct and whose entire
+    # narrative still quoted a superseded run — "260 claims checked" printed in
+    # green over prose that had never been looked at.
+    #
+    # So: every figure appearing in a published sentence must also exist as a
+    # computed value somewhere in the ledger. Scores, money and counts over a
+    # thousand are the shapes that actually went stale (0.0190, 0.0544, 47.7,
+    # 294,753, 38,827). Small integers are left alone — they are things like
+    # "4 of 16" and are regenerated with their entry.
+    known: set[str] = set()
+
+    def harvest(node) -> None:
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k not in {"_corrections", "_meta"}:
+                    harvest(v)
+        elif isinstance(node, list):
+            for v in node:
+                harvest(v)
+        elif isinstance(node, (int, float)) and not isinstance(node, bool):
+            known.add(f"{node}")
+            known.add(f"{node:,}")
+            # Thousands-separated forms too: the page renders 3849.0 as "3,849",
+            # and a check that cannot recognise its own output is not a check.
+            known.add(f"{node:,.0f}")
+            known.add(f"{int(node)}" if float(node).is_integer() else f"{node}")
+            if isinstance(node, float):
+                for p in (1, 2, 3, 4):
+                    known.add(f"{node:.{p}f}")
+                    known.add(f"{node:,.{p}f}")
+                known.add(f"{abs(node):.4f}")
+                known.add(f"{node:+.4f}")
+
+    harvest(ledger)
+    # Derived shapes the page legitimately prints: percentages and simple ratios
+    # computed from two ledger values at render time.
+    for a in arms:
+        if a["docs_scored"]:
+            known.add(f"{100 * (CORPUS_N - a['gate_n']) / CORPUS_N:.0f}")
+        known.add(f"{a['gate_n']}")
+
+    # A figure, but not a version number inside an identifier. `gemini-2.5-flash`
+    # and `kimi-k2.6` are names, not claims, so a digit touching a letter or hyphen
+    # on either side is skipped. Trailing punctuation is not part of the number.
+    NUM = re.compile(r"(?<![A-Za-z0-9.\-])\d[\d,]*(?:\.\d+)?(?![A-Za-z0-9\-])")
+
+    # Constants that come from outside the scorecards - published rate-card
+    # thresholds, and a literal value a model returned that is quoted verbatim.
+    # They are legitimately in prose and have no computed counterpart, so they are
+    # named here rather than silently tolerated by a loose pattern.
+    external = set(str(x) for x in ledger.get("_meta", {}).get("external_constants", []))
+
+    def prose(node, path="") -> list[tuple[str, str]]:
+        out: list[tuple[str, str]] = []
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k not in {"_corrections", "_meta", "source", "note"}:
+                    out += prose(v, f"{path}.{k}")
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                out += prose(v, f"{path}[{i}]")
+        elif isinstance(node, str) and len(node) > 40:
+            out.append((path, node))
+        return out
+
+    for path, text in prose(ledger):
+        for tok in NUM.findall(text):
+            tok = tok.rstrip(",.")
+            bare = tok.replace(",", "")
+            try:
+                val = float(bare)
+            except ValueError:
+                continue
+            # Only audit the shapes that go stale silently.
+            interesting = ("." in tok and val < 100) or val >= 1000
+            if not interesting:
+                continue
+            if 1900 <= val <= 2100 and "." not in tok:
+                continue  # a year
+            if tok in known or bare in known or tok in external or bare in external:
+                continue
+            checks += 1
+            failures.append(
+                f"prose {path}: figure {tok!r} is not a computed value anywhere in the ledger"
+            )
 
     print(f"{checks} claims checked")
     if failures:
