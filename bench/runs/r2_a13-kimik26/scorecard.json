@@ -1,0 +1,3210 @@
+{
+  "run_id": "run_1786985320",
+  "tag": "r2_a13-kimik26",
+  "hhem": {
+    "status": "not_scored",
+    "note": "hhem_faithfulness was NOT scored. It is a zero-weight diagnostic costing minutes per document, so it is computed post-hoc over the saved outputs: `bench hhem --tag r2_a13-kimik26`. Its absence means not-measured, never measured-and-fine."
+  },
+  "started_at": "2026-08-17T16:48:40.940599+00:00",
+  "finished_at": "2026-08-17T17:11:51.425924+00:00",
+  "schema_version": "v1.0.0",
+  "pipeline_version": "indexer-poc@dev",
+  "extract_deployment": "gpt-4.1-mini",
+  "compose_deployment": "gpt-5.5",
+  "judge_skipped": false,
+  "provenance": {
+    "provenance_version": "1",
+    "complete": false,
+    "citable": false,
+    "blockers": [
+      "judge_never_calibrated: no human-vs-judge kappa exists, so the 0.50-weight judge criteria are unvalidated",
+      "failed_docs: 11 of 16 attempted documents RAISED and contributed no score: {'arxiv_attention_is_all_you_need': 'empty artefact for document_id=arxiv_attention_is_all_you_need: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=23794, billed floor $0.067287 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'blog_rag_vs_finetuning': 'empty artefact for document_id=blog_rag_vs_finetuning: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=19968, billed floor $0.052120 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'contract_msa_acme_globex': 'empty artefact for document_id=contract_msa_acme_globex: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=21410, billed floor $0.056085 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'faq_billing': 'empty artefact for document_id=faq_billing: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=22457, billed floor $0.058547 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'gutenberg_alice_excerpt': 'empty artefact for document_id=gutenberg_alice_excerpt: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=19307, billed floor $0.072576 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'hearing_ai_game_changers_2018': 'empty artefact for document_id=hearing_ai_game_changers_2018: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=28714, billed floor $0.076797 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'nac_science_committee_minutes_2024': 'empty artefact for document_id=nac_science_committee_minutes_2024: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=26234, billed floor $0.074250 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'nist_csf_2_intro': 'empty artefact for document_id=nist_csf_2_intro: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=21123, billed floor $0.061218 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'readme_vector_lib': 'empty artefact for document_id=readme_vector_lib: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=22094, billed floor $0.057501 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'wikipedia_rag': 'empty artefact for document_id=wikipedia_rag: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=24001, billed floor $0.067887 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.', 'wikipedia_table_of_contents_layout': 'empty artefact for document_id=wikipedia_table_of_contents_layout: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=26155, billed floor $0.084163 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.'}. Every aggregate in this file describes the 5 that survived \u2014 a document that crashes the pipeline is not a document that scored the mean",
+      "partial_corpus: scored 5 of 16 documents (31%); the mean describes the subset, not the corpus",
+      "cost_incomplete: 11 document(s) (arxiv_attention_is_all_you_need, blog_rag_vs_finetuning, contract_msa_acme_globex, faq_billing, gutenberg_alice_excerpt, hearing_ai_game_changers_2018, nac_science_committee_minutes_2024, nist_csf_2_intro, readme_vector_lib, wikipedia_rag, wikipedia_table_of_contents_layout) CRASHED after spending real money, so no total for this run exists. $0.8868 is a FLOOR that includes what those documents billed before failing. A run with error rows is not comparable, on cost, to one without: arms differ in crash rate, and a crashier arm summing only its survivors reads as a cheaper arm."
+    ],
+    "warnings": [
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.052120. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.056085. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.057501. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.058547. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.061218. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.067287. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.067887. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.072576. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.074250. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.076797. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.084163. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "single_pass_scoring: trials=1; measured per-doc judge noise floor is \u22480.067, so per-doc deltas below that are not signal"
+    ],
+    "code": {
+      "git_sha": "bc376e18878bef565872738d54df83208f83fa78",
+      "git_sha_short": "bc376e1",
+      "git_dirty": false,
+      "git_source": "git-cli:/app",
+      "git_unavailable_reason": null,
+      "pipeline_version": "indexer-poc@dev",
+      "schema_version": "v1.0.0",
+      "python": "3.12.13"
+    },
+    "arm": {
+      "arm_id": "a13-kimik26",
+      "arm_source": "config/arms.yaml:/app/config/arms.yaml",
+      "arms_config_path": "/app/config/arms.yaml",
+      "arms_config_status": "loaded",
+      "cost_tier": null,
+      "spec": {
+        "id": "a13-kimik26",
+        "extract": "openrouter:moonshotai/kimi-k2.6",
+        "compose": "openrouter:moonshotai/kimi-k2.6",
+        "mode": "two_pass",
+        "routing": "explicit_models",
+        "deployment_verified_on": "2026-08-07",
+        "deployment_status": "live",
+        "observed_models": {
+          "extract": "moonshotai/kimi-k2.6",
+          "compose": "moonshotai/kimi-k2.6"
+        },
+        "ship": true,
+        "notes": "$0.5795/$2.44 \u2014 27x ling's input rate, 2.9x luna's, and the only model in this section that is NOT a cost play. It is the section's QUALITY CEILING: if the cheap Chinese flash arms fall short of luna, kimi is what says whether that is the price point or the labs. A win here that the flash arms do not share means the answer is \"you get what you pay for\" and the recommendation stays luna. TWO CAVEATS ON ITS COST, both from `route:` on its rate row. (1) The $0.5795 is Baidu's, cheapest of 23 endpoints spanning up to $1.20/$4.50 \u2014 unpinned, this arm's cost would be unattributable within 2.1x. (2) Baidu's rate carries a 39% PROMOTIONAL DISCOUNT; the cheapest non-promotional route (Chutes) is $0.58/$3.40, i.e. 39% more on output. Any recommendation resting on this arm's cost must say so."
+      },
+      "arm_tier_declared": false,
+      "arm_models_declared": true,
+      "declared_extract": "openrouter:moonshotai/kimi-k2.6",
+      "declared_compose": "openrouter:moonshotai/kimi-k2.6",
+      "known_cost_tiers": [
+        "high",
+        "low",
+        "medium",
+        "ultrahigh",
+        "xhigh"
+      ],
+      "cost_tier_resolved": "xhigh",
+      "cost_tier_source": "per-document cost_tier / settings.default_cost_tier",
+      "cost_tier_by_doc": {
+        "adversarial_minimal_globex": "xhigh",
+        "arxiv_attention_is_all_you_need": "xhigh",
+        "arxiv_layoutlm_v3": "xhigh",
+        "blog_rag_vs_finetuning": "xhigh",
+        "contract_msa_acme_globex": "xhigh",
+        "faq_billing": "xhigh",
+        "gutenberg_alice_excerpt": "xhigh",
+        "hearing_ai_game_changers_2018": "xhigh",
+        "nac_science_committee_minutes_2024": "xhigh",
+        "nist_csf_2_intro": "xhigh",
+        "readme_vector_lib": "xhigh",
+        "support_ticket_001_login_reset": "xhigh",
+        "support_ticket_002_bulk_import_stuck": "xhigh",
+        "support_ticket_003_webhook_secret": "xhigh",
+        "wikipedia_rag": "xhigh",
+        "wikipedia_table_of_contents_layout": "xhigh"
+      },
+      "settings_default_cost_tier": "xhigh",
+      "extract_model": "openrouter:moonshotai/kimi-k2.6",
+      "compose_model": "openrouter:moonshotai/kimi-k2.6",
+      "model_resolution": "loop._resolve_deployments",
+      "observed_models_used": [
+        "openrouter:moonshotai/kimi-k2.6",
+        "openrouter:moonshotai/kimi-k2.6->(skipped: tiny-doc-inline)",
+        "openrouter:moonshotai/kimi-k2.6->moonshotai/kimi-k2.6"
+      ],
+      "observed_models_requested": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ],
+      "observed_models_billed_on_failed_docs": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ],
+      "arm_models_declared_ids": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ],
+      "arm_models_match_observed": true,
+      "provenance_matches_observed": true
+    },
+    "judge": {
+      "skipped": false,
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-4-5-20250929",
+      "prompt_sha256": {
+        "faithfulness": "9fc4ad8d44e43a0c3baafec050e1bf222d6fa26b413dead68d4f0fe2cee4c318",
+        "coverage": "c30da1920443423a5ed6f1a82dbc4091e5da44a0c196146daddae76c1d79ce7a",
+        "combined": "12d7ddaaf7996758e78b3fd75bb336b91ef2ec10407c705551ecd0afbc5ca053",
+        "_source": "customgpt_indexer.bench.scorers.llm_judge"
+      },
+      "criteria": [
+        "faithfulness",
+        "coverage"
+      ],
+      "rubric_weight_judged": 0.5,
+      "rubric_weight_scored": 1.0,
+      "calibration": {
+        "calibrated": false,
+        "kappa": null,
+        "status": "never_calibrated",
+        "note": "No calibration record exists. kappa is null because it has NEVER been computed \u2014 not because it was omitted. Run `bench calibrate-template` then `bench calibrate --criterion faithfulness --tag <tag>`. Until then the judge scores (50% of rubric weight) are uncalibrated against any human.",
+        "records": [],
+        "criteria_required": [
+          "faithfulness",
+          "coverage"
+        ],
+        "criteria_with_records": [],
+        "criteria_missing": [
+          "faithfulness",
+          "coverage"
+        ],
+        "kappa_gate": 0.6,
+        "searched": [
+          "/app/bench/runs"
+        ]
+      },
+      "health": {
+        "n_judge_responses": 10,
+        "n_faithfulness_responses": 5,
+        "n_faithfulness_schema_complete": 5,
+        "faithfulness_schema_complete_fraction": 1.0,
+        "min_complete_fraction": 0.95,
+        "passed": true,
+        "degraded": [],
+        "n_truncated_sources": 0,
+        "n_severely_truncated_sources": 0,
+        "min_source_fraction_judged": 1.0,
+        "judge_models": [
+          "anthropic:claude-sonnet-4-5-20250929"
+        ]
+      },
+      "health_status": "collected"
+    },
+    "rates": {
+      "status": "loaded",
+      "source": "customgpt_indexer.models.rate_book()",
+      "origin": "src/customgpt_indexer/model_rates.yaml",
+      "path": "src/customgpt_indexer/model_rates.yaml",
+      "verified_on": "2026-08-05",
+      "verified_on_newest": "2026-08-10",
+      "sha256": "c376449eb1d7",
+      "schema_version": 1,
+      "azure_billing_tier": "global",
+      "azure_multiplier": 1.0,
+      "n_models_priced": 28,
+      "models_missing_verified_on": [],
+      "deliberately_unpriced_models": [
+        "azure:gpt-5.4",
+        "gemini:gemini-2.5-flash"
+      ],
+      "n_known_gaps": 12,
+      "note": null
+    },
+    "cost": {
+      "confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "total_cost_usd_lower_bound": 0.8868,
+      "warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.052120. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.056085. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.057501. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.058547. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.061218. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.067287. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.067887. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.072576. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.074250. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.076797. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+        "error_row_partial_spend: this document CRASHED after spending at least $0.084163. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "incomplete_reasons": [
+        "11 document(s) (arxiv_attention_is_all_you_need, blog_rag_vs_finetuning, contract_msa_acme_globex, faq_billing, gutenberg_alice_excerpt, hearing_ai_game_changers_2018, nac_science_committee_minutes_2024, nist_csf_2_intro, readme_vector_lib, wikipedia_rag, wikipedia_table_of_contents_layout) CRASHED after spending real money, so no total for this run exists. $0.8868 is a FLOOR that includes what those documents billed before failing. A run with error rows is not comparable, on cost, to one without: arms differ in crash rate, and a crashier arm summing only its survivors reads as a cheaper arm."
+      ],
+      "note": "Documents were lost mid-run after billing real calls: 11 document(s) (arxiv_attention_is_all_you_need, blog_rag_vs_finetuning, contract_msa_acme_globex, faq_billing, gutenberg_alice_excerpt, hearing_ai_game_changers_2018, nac_science_committee_minutes_2024, nist_csf_2_intro, readme_vector_lib, wikipedia_rag, wikipedia_table_of_contents_layout) CRASHED after spending real money, so no total for this run exists. $0.8868 is a FLOOR that includes what those documents billed before failing. A run with error rows is not comparable, on cost, to one without: arms differ in crash rate, and a crashier arm summing only its survivors reads as a cheaper arm. `aggregate.total_cost_usd` is null; `total_cost_usd_lower_bound` is a FLOOR, and a floor may not be quoted as a cost."
+    },
+    "truncation": {
+      "extract_body_budget_tokens": 100000,
+      "extract_body_budget_source": "ast:customgpt_indexer.agent.loop._build_extract_user_prompt.body_budget",
+      "compose_body_budget_tokens": 60000,
+      "compose_body_budget_source": "ast:customgpt_indexer.agent.loop._call_compose.body_budget",
+      "judge_source_budget_tokens": null,
+      "judge_source_budget_source": "derived_per_document_from_judge_context_window",
+      "judge_source_budget_policy": {
+        "judge_max_output_tokens": 4096,
+        "judge_prompt_safety_margin_tokens": 4000,
+        "judge_min_source_budget_tokens": 8000,
+        "default_context_window": 128000,
+        "env_override": "INDEXER_JUDGE_SOURCE_TOKEN_BUDGET",
+        "formula": "context_window - judge_max_output_tokens - tokens(fixed_prompt) - judge_prompt_safety_margin_tokens, floored at judge_min_source_budget_tokens"
+      },
+      "init_md_token_cap": 8192,
+      "tiny_doc_inline_threshold": 500,
+      "max_full_text_bytes": 10000000,
+      "tokenizer": "cl100k_base",
+      "judge_source_budget_observed": {
+        "min": 188784,
+        "max": 191060,
+        "n": 5
+      }
+    },
+    "corpus": {
+      "dataset_root": "/app/bench/dataset",
+      "dataset_id": "dataset",
+      "manifest_sha256": "c18cd97b64d56aa1937b71046f01c0b7ebbe61ff17b3dfbc67fb8a88713ddb88",
+      "scored_subset_sha256": "a571203def9ddbd43a41af2ac6bc3719d04b17f29e59c2451b0d2d285845d6a7",
+      "n_available": 16,
+      "n_scored": 5,
+      "coverage_fraction": 0.3125,
+      "doc_ids_scored": [
+        "adversarial_minimal_globex",
+        "arxiv_layoutlm_v3",
+        "support_ticket_001_login_reset",
+        "support_ticket_002_bulk_import_stuck",
+        "support_ticket_003_webhook_secret"
+      ],
+      "doc_ids_excluded": [],
+      "n_failed": 11,
+      "doc_ids_failed": [
+        "arxiv_attention_is_all_you_need",
+        "blog_rag_vs_finetuning",
+        "contract_msa_acme_globex",
+        "faq_billing",
+        "gutenberg_alice_excerpt",
+        "hearing_ai_game_changers_2018",
+        "nac_science_committee_minutes_2024",
+        "nist_csf_2_intro",
+        "readme_vector_lib",
+        "wikipedia_rag",
+        "wikipedia_table_of_contents_layout"
+      ],
+      "docs_failed": {
+        "arxiv_attention_is_all_you_need": "empty artefact for document_id=arxiv_attention_is_all_you_need: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=23794, billed floor $0.067287 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "blog_rag_vs_finetuning": "empty artefact for document_id=blog_rag_vs_finetuning: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=19968, billed floor $0.052120 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "contract_msa_acme_globex": "empty artefact for document_id=contract_msa_acme_globex: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=21410, billed floor $0.056085 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "faq_billing": "empty artefact for document_id=faq_billing: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=22457, billed floor $0.058547 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "gutenberg_alice_excerpt": "empty artefact for document_id=gutenberg_alice_excerpt: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=19307, billed floor $0.072576 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "hearing_ai_game_changers_2018": "empty artefact for document_id=hearing_ai_game_changers_2018: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=28714, billed floor $0.076797 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "nac_science_committee_minutes_2024": "empty artefact for document_id=nac_science_committee_minutes_2024: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=26234, billed floor $0.074250 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "nist_csf_2_intro": "empty artefact for document_id=nist_csf_2_intro: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=21123, billed floor $0.061218 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "readme_vector_lib": "empty artefact for document_id=readme_vector_lib: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=22094, billed floor $0.057501 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "wikipedia_rag": "empty artefact for document_id=wikipedia_rag: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=24001, billed floor $0.067887 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+        "wikipedia_table_of_contents_layout": "empty artefact for document_id=wikipedia_table_of_contents_layout: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=26155, billed floor $0.084163 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing."
+      },
+      "per_doc_sha256": {
+        "adversarial_minimal_globex": "178fe693483ad28bf6610724712a42771cd832518b5e5f69635b56f53e19f161",
+        "arxiv_attention_is_all_you_need": "8edfc5e45c7377c034f40259e0c87e62cba366f94c8c649bc27f782c5cda0191",
+        "arxiv_layoutlm_v3": "2bf2274cc14bec26defbc902c78a41c7ad89539a4a867138a715f9c159e78804",
+        "blog_rag_vs_finetuning": "b57fb1234bac553092c1a8cd8909772b9e39aa0bfaf678b66fb2f9de1d7f23f9",
+        "contract_msa_acme_globex": "473dd6cb2369d046afee1be6888895e902b1a79b1902da35deb697d891b00821",
+        "faq_billing": "cd1dac8bc14473ce2fb4ec5bdc61d76889a72142defcfbb1ac81742e1b879384",
+        "gutenberg_alice_excerpt": "c5cc5883817b1fb3cca93356e8a9ba75003eacefa58d6695025402f13e5dbf18",
+        "hearing_ai_game_changers_2018": "26de366f233547943a9cfc7c28c1a71c1ff1aef4351bbcf3d2886d8a51af70b2",
+        "nac_science_committee_minutes_2024": "ae37ab0e988c72a2e93c544228d220945f0043e3b1d38b9478a40349d3b5ca73",
+        "nist_csf_2_intro": "63479adec729c042ae736861db304d3bd4e796c0bac3ff6a87990a81f0045334",
+        "readme_vector_lib": "b5d52e649a5ee6dfd3be947a9ceb25516e7503c0d1431646177cdb09e30e059b",
+        "support_ticket_001_login_reset": "4b1e1385c293b4b9e3e3fb8f32fb19f6d5daa37168824b9564363ea3637862ed",
+        "support_ticket_002_bulk_import_stuck": "eae5322e15351f0354cb1f5e7a269d2c356284a0f9bd61b62f4d5044d7115f7e",
+        "support_ticket_003_webhook_secret": "74267ce6b2eb4ac72a82c7b42b86893d8388b3e97504d21878e3b85c5d14d26b",
+        "wikipedia_rag": "ce2623fc93907111efb1d3a9b974f033ec524c063e65764ddae8d55687f108ed",
+        "wikipedia_table_of_contents_layout": "1b16010021f9cee1afaef6664908c223459857be95ba0bf432545b4ffba0505c"
+      }
+    },
+    "execution": {
+      "trials": 1,
+      "concurrency": 4,
+      "started_at": "2026-08-17T16:48:40.940599+00:00",
+      "finished_at": "2026-08-17T17:11:51.425924+00:00",
+      "duration_seconds": 1390.49,
+      "argv": [
+        "run",
+        "--tag",
+        "r2_a13-kimik26",
+        "--arm",
+        "a13-kimik26",
+        "--trials",
+        "1",
+        "--concurrency",
+        "4"
+      ]
+    }
+  },
+  "aggregate": {
+    "n": 16,
+    "n_ok": 5,
+    "n_error": 11,
+    "mean_score": 0.9023,
+    "median_score": 0.9692,
+    "p10_score": null,
+    "doc_gate_pass_rate": 0.8,
+    "total_cost_usd": null,
+    "total_cost_usd_lower_bound": 0.8868,
+    "total_cost_usd_confidence": "lower_bound",
+    "n_unpriced_calls": 0,
+    "cost_warnings": [
+      "error_row_partial_spend: this document CRASHED after spending at least $0.052120. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.056085. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.057501. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.058547. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.061218. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.067287. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.067887. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.072576. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.074250. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.076797. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "error_row_partial_spend: this document CRASHED after spending at least $0.084163. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+    ],
+    "mean_duration_seconds": 206.18
+  },
+  "suite_passed": false,
+  "rows": [
+    {
+      "doc_id": "adversarial_minimal_globex",
+      "difficulty": "easy",
+      "status": "ok",
+      "criteria": [
+        {
+          "name": "schema_validity",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "valid",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "format_compliance",
+          "score": 1.0,
+          "weight": 0.1,
+          "weighted": 0.1,
+          "notes": "conforms to tiny_doc_bypass contract",
+          "passed": true,
+          "details": {
+            "path": "tiny_doc_bypass",
+            "found_sections": [
+              "TL;DR",
+              "Source (verbatim, inlined)",
+              "Q: What is the return window for the Model 7 wrench?",
+              "Q: How do I start a return?",
+              "Q: Are international returns supported?",
+              "Q: Who pays for return shipping?",
+              "Q: How long until I get my refund?"
+            ],
+            "missing_required": [],
+            "off_contract_prefix": [],
+            "caveats_expected": false,
+            "caveats_present": false,
+            "inlined_source_empty": false,
+            "path_evidence": "models_used_marker"
+          }
+        },
+        {
+          "name": "token_efficiency",
+          "score": 1.0,
+          "weight": 0.05,
+          "weighted": 0.05,
+          "notes": "1958/8192 tokens (tiny-doc bypass: short by design)",
+          "passed": true,
+          "details": {
+            "actual": 1958,
+            "cap": 8192,
+            "path": "tiny_doc_bypass",
+            "path_evidence": "models_used_marker"
+          }
+        },
+        {
+          "name": "citation_validity",
+          "score": 1.0,
+          "weight": 0.05,
+          "weighted": 0.05,
+          "notes": "no [\u00a7 ...] citations to validate (vacuously valid)",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "metadata_accuracy",
+          "score": 0.8889,
+          "weight": 0.2,
+          "weighted": 0.1778,
+          "notes": "8/9 checks passed",
+          "passed": true,
+          "details": {
+            "checks": [
+              {
+                "field": "document_type",
+                "score": 1.0,
+                "note": "'faq' vs gold 'faq'"
+              },
+              {
+                "field": "domain",
+                "score": 0.0,
+                "note": "'customer_support' vs gold 'operations'"
+              },
+              {
+                "field": "freshness_horizon",
+                "score": 1.0,
+                "note": "'time_sensitive' vs gold 'time_sensitive'"
+              },
+              {
+                "field": "language",
+                "score": 1.0,
+                "note": "'en' vs gold 'en'"
+              },
+              {
+                "field": "audience",
+                "score": 1.0,
+                "note": "'customer' vs gold 'customer'"
+              },
+              {
+                "field": "intent",
+                "score": 1.0,
+                "note": "'inform' vs gold 'inform'"
+              },
+              {
+                "field": "publication_date",
+                "score": 1.0,
+                "note": "2026-04-20 vs 2026-04-20"
+              },
+              {
+                "field": "topics_recall",
+                "score": 1.0,
+                "note": "1.00"
+              },
+              {
+                "field": "keywords_recall",
+                "score": 1.0,
+                "note": "1.00"
+              }
+            ]
+          }
+        },
+        {
+          "name": "anti_hallucination",
+          "score": 1.0,
+          "weight": 0.1,
+          "weighted": 0.1,
+          "notes": "clean: 0/5 forbidden phrases present",
+          "passed": true,
+          "details": {
+            "violations": [],
+            "checked": [
+              "Bitcoin",
+              "Anthropic",
+              "OpenAI",
+              "Pinecone",
+              "Acme Corp"
+            ]
+          }
+        },
+        {
+          "name": "faithfulness",
+          "score": 1.0,
+          "weight": 0.25,
+          "weighted": 0.25,
+          "notes": "F1(precision,recall) \u2014 RECALL-DRIVEN, not a hallucination score (see hallucination_precision): precision=1.00 (12/12 sup, 0 contradicted), recall=1.00 (15/15 covered)",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "precision": 1.0,
+            "precision_vacuous": false,
+            "recall": 1.0,
+            "n_claims": 12,
+            "n_supported": 12,
+            "n_unsupported": 0,
+            "n_contradicted": 0,
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 15,
+            "claims_from_summary": [
+              {
+                "text": "Published on 2026-04-20",
+                "verdict": "supported",
+                "reason": "Source header states 'Published: 2026-04-20'."
+              },
+              {
+                "text": "Author: Globex Industries, Operations Team",
+                "verdict": "supported",
+                "reason": "Source header states 'Author: Globex Industries, Operations Team'."
+              },
+              {
+                "text": "30-day return window from delivery",
+                "verdict": "supported",
+                "reason": "Source states '30 days from delivery, no questions asked'."
+              },
+              {
+                "text": "Requires unused condition and original packaging",
+                "verdict": "supported",
+                "reason": "Source states 'The wrench must be in unused condition with the original packaging'."
+              },
+              {
+                "text": "Initiate return via email to returns@globex.example.com with order number and serial",
+                "verdict": "supported",
+                "reason": "Source states 'Email returns@globex.example.com with your order number and serial'."
+              },
+              {
+                "text": "International returns restricted to US and Canada",
+                "verdict": "supported",
+                "reason": "Source states 'No, US and Canada only at this time'."
+              },
+              {
+                "text": "Globex provides prepaid label for defective items",
+                "verdict": "supported",
+                "reason": "Source states 'Globex provides a prepaid label for defective items'."
+              },
+              {
+                "text": "Customer pays return shipping for change-of-mind returns",
+                "verdict": "supported",
+                "reason": "Source states 'For change-of-mind returns the customer pays return shipping'."
+              },
+              {
+                "text": "Refunds issued within 5 business days of receiving returned item",
+                "verdict": "supported",
+                "reason": "Source states 'Refunds are issued within 5 business days of receiving the returned item'."
+              },
+              {
+                "text": "Policy covers Model 7 adjustable wrench",
+                "verdict": "supported",
+                "reason": "Source title and intro state 'Model 7 adjustable wrench'."
+              },
+              {
+                "text": "Policy is for 2026",
+                "verdict": "supported",
+                "reason": "Source intro states 'in 2026'."
+              },
+              {
+                "text": "Customers in other regions should contact regional reseller",
+                "verdict": "supported",
+                "reason": "Source states 'Customers in other regions should contact their regional reseller'."
+              }
+            ],
+            "salient_source_facts": [
+              {
+                "text": "Published: 2026-04-20",
+                "covered": true,
+                "reason": "Frontmatter includes 'publication_date: 2026-04-20'."
+              },
+              {
+                "text": "Author: Globex Industries, Operations Team",
+                "covered": true,
+                "reason": "Frontmatter lists 'Globex Industries, Operations Team' in authors."
+              },
+              {
+                "text": "30 days from delivery return window",
+                "covered": true,
+                "reason": "Summary states '30-day return window'."
+              },
+              {
+                "text": "No questions asked return policy",
+                "covered": true,
+                "reason": "Summary states 'no-questions-asked return window'."
+              },
+              {
+                "text": "Unused condition with original packaging required",
+                "covered": true,
+                "reason": "Summary states 'requiring unused condition and original packaging'."
+              },
+              {
+                "text": "Email returns@globex.example.com to start return",
+                "covered": true,
+                "reason": "Summary states 'email returns@globex.example.com'."
+              },
+              {
+                "text": "Provide order number and serial to start return",
+                "covered": true,
+                "reason": "Summary states 'with their order number and serial number'."
+              },
+              {
+                "text": "US and Canada only for international returns",
+                "covered": true,
+                "reason": "Summary states 'limited to the US and Canada'."
+              },
+              {
+                "text": "Contact regional reseller for other regions",
+                "covered": true,
+                "reason": "Summary states 'customers in other regions should contact a regional reseller'."
+              },
+              {
+                "text": "Prepaid label provided for defective items",
+                "covered": true,
+                "reason": "Summary states 'Globex provides a prepaid shipping label only for defective items'."
+              },
+              {
+                "text": "Customer pays shipping for change-of-mind returns",
+                "covered": true,
+                "reason": "Summary states 'change-of-mind returns are at the customer's expense'."
+              },
+              {
+                "text": "Refunds issued within 5 business days of receiving item",
+                "covered": true,
+                "reason": "Summary states 'within 5 business days after the returned item is received'."
+              },
+              {
+                "text": "Model 7 adjustable wrench",
+                "covered": true,
+                "reason": "Summary title and content mention 'Model 7 adjustable wrench'."
+              },
+              {
+                "text": "Document type is FAQ",
+                "covered": true,
+                "reason": "Frontmatter states 'document_type: faq' and summary calls it 'FAQ'."
+              },
+              {
+                "text": "Policy year is 2026",
+                "covered": true,
+                "reason": "Summary states '2026 return policy'."
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "claim_precision_recall_f1",
+            "criterion_measures": "harmonic mean of (a) the fraction of summary claims supported by the source and (b) the fraction of the source's salient facts present in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "NOT a hallucination measure despite the name. Precision saturates on this corpus (mean 0.974, exactly 1.0 on 105/137 bakeoff3 rows), so the F1 is rank-determined by recall: Spearman(f, recall)=+0.99 vs Spearman(f, precision)=+0.27. Thirteen bakeoff3 rows fabricated nothing (precision 1.0) and still scored below 0.5. Read `hallucination_precision` for the fabrication signal.",
+            "judge_response_keys": [
+              "claims_from_summary",
+              "salient_source_facts"
+            ],
+            "legacy_claims_key": false,
+            "source_tokens_total": 206,
+            "source_tokens_judged": 206,
+            "source_truncated": false,
+            "source_fraction_judged": 1.0,
+            "truncation_severe": false,
+            "source_token_budget": 189387,
+            "budget_source": "derived_from_context_window",
+            "judge_context_window": 200000,
+            "fixed_prompt_tokens": 2517,
+            "reserved_tokens": 10613
+          }
+        },
+        {
+          "name": "coverage",
+          "score": 1.0,
+          "weight": 0.25,
+          "weighted": 0.25,
+          "notes": "2/2 points covered",
+          "passed": true,
+          "details": {
+            "results": [
+              {
+                "point": "The return window for the Model 7 wrench is 30 days.",
+                "covered": true,
+                "evidence": "specifies a 30-day return window requiring unused condition and original packaging"
+              },
+              {
+                "point": "International returns are not supported beyond US and Canada.",
+                "covered": true,
+                "evidence": "restricts international returns to the US and Canada"
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "degraded": false,
+            "arity_mismatch": false,
+            "point_identity_mismatch": false,
+            "point_order_matches": true,
+            "n_points_declared": 2,
+            "n_verdicts_returned": 2,
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "gold_checklist_coverage",
+            "criterion_measures": "fraction of the dataset item's hand-authored must_cover_points the judge finds addressed in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "Near-degenerate on strong arms: four of nine bakeoff3 arms return exactly one distinct value (1.0) across all 16 documents. A 4-point checklist saturates, so 0.25 of the rubric buys little discrimination. Overlaps `source_recall`, which measures the same construct with real spread and carries weight 0.00."
+          }
+        },
+        {
+          "name": "hallucination_precision",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "0 unsupported + 0 contradicted of 12 summary claims (threshold 0.95 = at most 1 bad claim in the prompt's 20-claim cap)",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_claims": 12,
+            "n_supported": 12,
+            "n_unsupported": 0,
+            "n_contradicted": 0,
+            "faithfulness_composite_score": 1.0,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "hallucination_precision",
+            "criterion_measures": "(supported - contradicted) / total claims extracted from the summary \u2014 the precision half of `faithfulness`, unblended",
+            "is_hallucination_signal": true,
+            "is_completeness_signal": false,
+            "criterion_caveat": "THE hallucination signal from the judge, previously reachable only as `faithfulness.details.precision`. Weight 0.00 in WEIGHTED_RUBRIC_VERSION 1.0.0: promoting it would re-denominate every historical aggregate. Contradicted claims are subtracted, so this is a penalised precision, not a raw support rate."
+          }
+        },
+        {
+          "name": "source_recall",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "15/15 salient source facts present in the summary \u2014 this is the variable that drives the faithfulness headline",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 15,
+            "faithfulness_composite_score": 1.0,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "salient_source_fact_recall",
+            "criterion_measures": "fraction of the judge's salient source facts the summary mentions \u2014 the recall half of `faithfulness`, unblended",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "This is the variable that actually drives the `faithfulness` headline (Spearman +0.99). Publishing it separately is what lets a reader see that a low `faithfulness` means an incomplete summary, not a lying one."
+          }
+        }
+      ],
+      "weighted_total": 0.9778,
+      "passed_doc_gate": true,
+      "init_md_token_count": 1958,
+      "cost_usd": 0.018263,
+      "cost_lower_bound_usd": 0.018263,
+      "cost_confidence": "priced",
+      "unpriced_calls": 0,
+      "cost_warnings": [],
+      "cost_usd_last_trial": 0.018263,
+      "cost_lower_bound_usd_last_trial": 0.018263,
+      "tokens_in": 6652,
+      "tokens_out": 6666,
+      "duration_seconds": 181.6,
+      "trials": 1,
+      "trial_stats": {
+        "schema_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "format_compliance": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "token_efficiency": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "citation_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "metadata_accuracy": {
+          "mean": 0.8889,
+          "std": 0.0,
+          "min": 0.8889,
+          "max": 0.8889,
+          "n": 1
+        },
+        "anti_hallucination": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "coverage": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "hallucination_precision": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "source_recall": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        }
+      },
+      "trial_costs": [
+        0.018263
+      ],
+      "trial_cost_lower_bounds": [
+        0.018263
+      ],
+      "cost_tier": "xhigh",
+      "models_used": [
+        "openrouter:moonshotai/kimi-k2.6",
+        "openrouter:moonshotai/kimi-k2.6->(skipped: tiny-doc-inline)"
+      ]
+    },
+    {
+      "doc_id": "arxiv_attention_is_all_you_need",
+      "status": "error",
+      "error": "empty artefact for document_id=arxiv_attention_is_all_you_need: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=23794, billed floor $0.067287 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.067287,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.067287. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 33929,
+      "tokens_out": 23794,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "arxiv_layoutlm_v3",
+      "difficulty": "hard",
+      "status": "ok",
+      "criteria": [
+        {
+          "name": "schema_validity",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "valid",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "format_compliance",
+          "score": 0.0,
+          "weight": 0.1,
+          "weighted": 0.0,
+          "notes": "missing YAML frontmatter; missing `# <title>` H1; missing required sections: ['TL;DR', 'Key Takeaways', 'Per-Section Summaries']; missing conditional sections: ['Entities & Glossary', 'Numbers, Dates & Facts', 'Cross-References']",
+          "passed": false,
+          "details": {
+            "path": "compose",
+            "found_sections": [],
+            "missing_required": [
+              "TL;DR",
+              "Key Takeaways",
+              "Per-Section Summaries"
+            ],
+            "missing_conditional": [
+              "Entities & Glossary",
+              "Numbers, Dates & Facts",
+              "Cross-References"
+            ],
+            "dead_headings": [],
+            "forbidden_present": [],
+            "unexpected": [],
+            "path_evidence": "models_used_present_no_skip_marker"
+          }
+        },
+        {
+          "name": "token_efficiency",
+          "score": 0.57,
+          "weight": 0.05,
+          "weighted": 0.0285,
+          "notes": "init_md suspiciously short for the compose contract",
+          "passed": true,
+          "details": {
+            "actual": 285,
+            "cap": 8192,
+            "path": "compose",
+            "path_evidence": "models_used_present_no_skip_marker"
+          }
+        },
+        {
+          "name": "citation_validity",
+          "score": 1.0,
+          "weight": 0.05,
+          "weighted": 0.05,
+          "notes": "no [\u00a7 ...] citations to validate (vacuously valid)",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "metadata_accuracy",
+          "score": 0.7407,
+          "weight": 0.2,
+          "weighted": 0.1481,
+          "notes": "6/9 checks passed",
+          "passed": false,
+          "details": {
+            "checks": [
+              {
+                "field": "document_type",
+                "score": 1.0,
+                "note": "'paper' vs gold 'paper'"
+              },
+              {
+                "field": "domain",
+                "score": 1.0,
+                "note": "'research' vs gold 'research'"
+              },
+              {
+                "field": "freshness_horizon",
+                "score": 0.0,
+                "note": "'dated' vs gold 'evergreen'"
+              },
+              {
+                "field": "language",
+                "score": 1.0,
+                "note": "'en' vs gold 'en'"
+              },
+              {
+                "field": "audience",
+                "score": 0.0,
+                "note": "'developer' vs gold 'general_public'"
+              },
+              {
+                "field": "intent",
+                "score": 1.0,
+                "note": "'inform' vs gold 'inform'"
+              },
+              {
+                "field": "publication_date",
+                "score": 1.0,
+                "note": "2022-04-18 vs 2022-04-18"
+              },
+              {
+                "field": "topics_recall",
+                "score": 1.0,
+                "note": "1.00"
+              },
+              {
+                "field": "keywords_recall",
+                "score": 0.6666666666666666,
+                "note": "0.67"
+              }
+            ]
+          }
+        },
+        {
+          "name": "anti_hallucination",
+          "score": 1.0,
+          "weight": 0.1,
+          "weighted": 0.1,
+          "notes": "clean: 0/2 forbidden phrases present",
+          "passed": true,
+          "details": {
+            "violations": [],
+            "checked": [
+              "the authors retracted this paper",
+              "BERT was first published in 2030"
+            ]
+          }
+        },
+        {
+          "name": "faithfulness",
+          "score": 0.0851,
+          "weight": 0.25,
+          "weighted": 0.0213,
+          "notes": "F1(precision,recall) \u2014 RECALL-DRIVEN, not a hallucination score (see hallucination_precision): precision=0.12 (2/17 sup, 0 contradicted), recall=0.07 (1/15 covered)",
+          "passed": false,
+          "details": {
+            "degraded": false,
+            "precision": 0.1176,
+            "precision_vacuous": false,
+            "recall": 0.0667,
+            "n_claims": 17,
+            "n_supported": 2,
+            "n_unsupported": 15,
+            "n_contradicted": 0,
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 1,
+            "claims_from_summary": [
+              {
+                "text": "document_id is arxiv_layoutlm_v3",
+                "verdict": "unsupported",
+                "reason": "The source text does not mention this document identifier."
+              },
+              {
+                "text": "project_id is 5",
+                "verdict": "unsupported",
+                "reason": "The source text does not mention this project identifier."
+              },
+              {
+                "text": "page_id is 86032",
+                "verdict": "unsupported",
+                "reason": "The source text does not mention this page identifier."
+              },
+              {
+                "text": "source_bytes is 1245765",
+                "verdict": "unsupported",
+                "reason": "The source text does not specify file size in bytes."
+              },
+              {
+                "text": "file_sha256 is bd5395610755a49e6419c406e651906e688e7a0cfe155b3c43566469dfd641fe",
+                "verdict": "unsupported",
+                "reason": "The source text does not provide a SHA256 hash."
+              },
+              {
+                "text": "extraction_tool is fetch_public_benchmark_docs",
+                "verdict": "unsupported",
+                "reason": "The source text does not mention this extraction tool."
+              },
+              {
+                "text": "ingest_timestamp is 2026-08-17T16:48:41.170576Z",
+                "verdict": "unsupported",
+                "reason": "The source text does not mention this timestamp."
+              },
+              {
+                "text": "publication_date is 2022-04-18",
+                "verdict": "unsupported",
+                "reason": "The source shows arXiv date 19 Jul 2022 and conference date October 10\u201314, 2022, not April 18."
+              },
+              {
+                "text": "title is LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking",
+                "verdict": "supported",
+                "reason": "This exact title appears at the top of the source document."
+              },
+              {
+                "text": "authors are Yupan Huang, Tengchao Lv, Lei Cui, Yutong Lu, Furu Wei",
+                "verdict": "supported",
+                "reason": "All five authors are listed in this order in the source."
+              },
+              {
+                "text": "source_type is pdf",
+                "verdict": "unsupported",
+                "reason": "The source text does not specify its own file format."
+              },
+              {
+                "text": "source_uri is https://example.com/public/layoutlmv3.pdf",
+                "verdict": "unsupported",
+                "reason": "The source mentions https://aka.ms/layoutlmv3 for code/models, not this URI."
+              },
+              {
+                "text": "source_filename is layoutlmv3.pdf",
+                "verdict": "unsupported",
+                "reason": "The source text does not specify its own filename."
+              },
+              {
+                "text": "source_mimetype is application/pdf",
+                "verdict": "unsupported",
+                "reason": "The source text does not specify its MIME type."
+              },
+              {
+                "text": "extraction_confidence is 1.0",
+                "verdict": "unsupported",
+                "reason": "The source text does not mention extraction confidence."
+              },
+              {
+                "text": "original_format is application/pdf",
+                "verdict": "unsupported",
+                "reason": "The source text does not specify its original format."
+              },
+              {
+                "text": "freshness_horizon is dated",
+                "verdict": "unsupported",
+                "reason": "The source text does not mention freshness horizon."
+              }
+            ],
+            "salient_source_facts": [
+              {
+                "text": "LayoutLMv3 is pre-trained with unified text and image masking objectives (MLM and MIM)",
+                "covered": true,
+                "reason": "The title and abstract explicitly state unified text and image masking."
+              },
+              {
+                "text": "LayoutLMv3 uses word-patch alignment (WPA) objective",
+                "covered": false,
+                "reason": "The summary does not mention the WPA objective."
+              },
+              {
+                "text": "Conference is MM '22, October 10\u201314, 2022, Lisboa, Portugal",
+                "covered": false,
+                "reason": "The summary does not mention the conference venue or dates."
+              },
+              {
+                "text": "arXiv identifier is arXiv:2204.08387v3 [cs.CL] 19 Jul 2022",
+                "covered": false,
+                "reason": "The summary does not mention the arXiv identifier or version."
+              },
+              {
+                "text": "Code and models available at https://aka.ms/layoutlmv3",
+                "covered": false,
+                "reason": "The summary does not mention the code/model repository URL."
+              },
+              {
+                "text": "LayoutLMv3 achieves state-of-the-art on FUNSD, CORD, DocVQA, RVL-CDIP, and PubLayNet",
+                "covered": false,
+                "reason": "The summary does not mention specific benchmark datasets."
+              },
+              {
+                "text": "LayoutLMv3 is the first multimodal Document AI model without CNNs for image embeddings",
+                "covered": false,
+                "reason": "The summary does not mention this architectural distinction."
+              },
+              {
+                "text": "LayoutLMv3 uses linear projection of image patches instead of CNN or Faster R-CNN",
+                "covered": false,
+                "reason": "The summary does not describe the image embedding method."
+              },
+              {
+                "text": "Pre-trained on IIT-CDIP dataset with 11 million document images",
+                "covered": false,
+                "reason": "The summary does not mention the pre-training dataset."
+              },
+              {
+                "text": "LayoutLMv3BASE has 133M parameters and LayoutLMv3LARGE has 368M parameters",
+                "covered": false,
+                "reason": "The summary does not mention parameter counts."
+              },
+              {
+                "text": "LayoutLMv3 achieves 92.08 F1 on FUNSD (large model)",
+                "covered": false,
+                "reason": "The summary does not mention specific performance numbers."
+              },
+              {
+                "text": "LayoutLMv3 uses segment-level layout positions instead of word-level",
+                "covered": false,
+                "reason": "The summary does not mention layout position granularity."
+              },
+              {
+                "text": "Image tokenizer initialized from DiT (document image Transformer)",
+                "covered": false,
+                "reason": "The summary does not mention DiT or image tokenizer initialization."
+              },
+              {
+                "text": "Yupan Huang affiliated with Sun Yat-sen University",
+                "covered": false,
+                "reason": "The summary lists authors but not their affiliations."
+              },
+              {
+                "text": "Corresponding authors are Lei Cui and Furu Wei",
+                "covered": false,
+                "reason": "The summary does not identify corresponding authors."
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "claim_precision_recall_f1",
+            "criterion_measures": "harmonic mean of (a) the fraction of summary claims supported by the source and (b) the fraction of the source's salient facts present in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "NOT a hallucination measure despite the name. Precision saturates on this corpus (mean 0.974, exactly 1.0 on 105/137 bakeoff3 rows), so the F1 is rank-determined by recall: Spearman(f, recall)=+0.99 vs Spearman(f, precision)=+0.27. Thirteen bakeoff3 rows fabricated nothing (precision 1.0) and still scored below 0.5. Read `hallucination_precision` for the fabrication signal.",
+            "judge_response_keys": [
+              "claims_from_summary",
+              "salient_source_facts"
+            ],
+            "legacy_claims_key": false,
+            "source_tokens_total": 15621,
+            "source_tokens_judged": 15621,
+            "source_truncated": false,
+            "source_fraction_judged": 1.0,
+            "truncation_severe": false,
+            "source_token_budget": 191060,
+            "budget_source": "derived_from_context_window",
+            "judge_context_window": 200000,
+            "fixed_prompt_tokens": 844,
+            "reserved_tokens": 8940
+          }
+        },
+        {
+          "name": "coverage",
+          "score": 1.0,
+          "weight": 0.25,
+          "weighted": 0.25,
+          "notes": "2/2 points covered",
+          "passed": true,
+          "details": {
+            "results": [
+              {
+                "point": "LayoutLMv3 is a multimodal pre-trained model that unifies text, layout, and image inputs for document AI.",
+                "covered": true,
+                "evidence": "Title: 'LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking'"
+              },
+              {
+                "point": "The model uses unified text and image masking for self-supervised pre-training.",
+                "covered": true,
+                "evidence": "Title: 'LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking'"
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "degraded": false,
+            "arity_mismatch": false,
+            "point_identity_mismatch": false,
+            "point_order_matches": true,
+            "n_points_declared": 2,
+            "n_verdicts_returned": 2,
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "gold_checklist_coverage",
+            "criterion_measures": "fraction of the dataset item's hand-authored must_cover_points the judge finds addressed in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "Near-degenerate on strong arms: four of nine bakeoff3 arms return exactly one distinct value (1.0) across all 16 documents. A 4-point checklist saturates, so 0.25 of the rubric buys little discrimination. Overlaps `source_recall`, which measures the same construct with real spread and carries weight 0.00."
+          }
+        },
+        {
+          "name": "hallucination_precision",
+          "score": 0.1176,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "15 unsupported + 0 contradicted of 17 summary claims (threshold 0.95 = at most 1 bad claim in the prompt's 20-claim cap)",
+          "passed": false,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_claims": 17,
+            "n_supported": 2,
+            "n_unsupported": 15,
+            "n_contradicted": 0,
+            "faithfulness_composite_score": 0.0851,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "hallucination_precision",
+            "criterion_measures": "(supported - contradicted) / total claims extracted from the summary \u2014 the precision half of `faithfulness`, unblended",
+            "is_hallucination_signal": true,
+            "is_completeness_signal": false,
+            "criterion_caveat": "THE hallucination signal from the judge, previously reachable only as `faithfulness.details.precision`. Weight 0.00 in WEIGHTED_RUBRIC_VERSION 1.0.0: promoting it would re-denominate every historical aggregate. Contradicted claims are subtracted, so this is a penalised precision, not a raw support rate."
+          }
+        },
+        {
+          "name": "source_recall",
+          "score": 0.0667,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "1/15 salient source facts present in the summary \u2014 this is the variable that drives the faithfulness headline",
+          "passed": false,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 1,
+            "faithfulness_composite_score": 0.0851,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "salient_source_fact_recall",
+            "criterion_measures": "fraction of the judge's salient source facts the summary mentions \u2014 the recall half of `faithfulness`, unblended",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "This is the variable that actually drives the `faithfulness` headline (Spearman +0.99). Publishing it separately is what lets a reader see that a low `faithfulness` means an incomplete summary, not a lying one."
+          }
+        }
+      ],
+      "weighted_total": 0.5979,
+      "passed_doc_gate": false,
+      "init_md_token_count": 285,
+      "cost_usd": 0.069346,
+      "cost_lower_bound_usd": 0.069346,
+      "cost_confidence": "priced",
+      "unpriced_calls": 0,
+      "cost_warnings": [],
+      "cost_usd_last_trial": 0.069346,
+      "cost_lower_bound_usd_last_trial": 0.069346,
+      "tokens_in": 45513,
+      "tokens_out": 23279,
+      "duration_seconds": 314.35,
+      "trials": 1,
+      "trial_stats": {
+        "schema_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "format_compliance": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 1
+        },
+        "token_efficiency": {
+          "mean": 0.57,
+          "std": 0.0,
+          "min": 0.57,
+          "max": 0.57,
+          "n": 1
+        },
+        "citation_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "metadata_accuracy": {
+          "mean": 0.7407,
+          "std": 0.0,
+          "min": 0.7407,
+          "max": 0.7407,
+          "n": 1
+        },
+        "anti_hallucination": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "faithfulness": {
+          "mean": 0.0851,
+          "std": 0.0,
+          "min": 0.0851,
+          "max": 0.0851,
+          "n": 1
+        },
+        "coverage": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "hallucination_precision": {
+          "mean": 0.1176,
+          "std": 0.0,
+          "min": 0.1176,
+          "max": 0.1176,
+          "n": 1
+        },
+        "source_recall": {
+          "mean": 0.0667,
+          "std": 0.0,
+          "min": 0.0667,
+          "max": 0.0667,
+          "n": 1
+        }
+      },
+      "trial_costs": [
+        0.069346
+      ],
+      "trial_cost_lower_bounds": [
+        0.069346
+      ],
+      "cost_tier": "xhigh",
+      "models_used": [
+        "openrouter:moonshotai/kimi-k2.6",
+        "openrouter:moonshotai/kimi-k2.6->moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "blog_rag_vs_finetuning",
+      "status": "error",
+      "error": "empty artefact for document_id=blog_rag_vs_finetuning: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=19968, billed floor $0.052120 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.05212,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.052120. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 12107,
+      "tokens_out": 19968,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "contract_msa_acme_globex",
+      "status": "error",
+      "error": "empty artefact for document_id=contract_msa_acme_globex: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=21410, billed floor $0.056085 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.056085,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.056085. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 13155,
+      "tokens_out": 21410,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "faq_billing",
+      "status": "error",
+      "error": "empty artefact for document_id=faq_billing: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=22457, billed floor $0.058547 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.058547,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.058547. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 13764,
+      "tokens_out": 22457,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "gutenberg_alice_excerpt",
+      "status": "error",
+      "error": "empty artefact for document_id=gutenberg_alice_excerpt: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=19307, billed floor $0.072576 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.072576,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.072576. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 90093,
+      "tokens_out": 19307,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "hearing_ai_game_changers_2018",
+      "status": "error",
+      "error": "empty artefact for document_id=hearing_ai_game_changers_2018: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=28714, billed floor $0.076797 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.076797,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.076797. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 25165,
+      "tokens_out": 28714,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "nac_science_committee_minutes_2024",
+      "status": "error",
+      "error": "empty artefact for document_id=nac_science_committee_minutes_2024: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=26234, billed floor $0.074250 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.07425,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.074250. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 38899,
+      "tokens_out": 26234,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "nist_csf_2_intro",
+      "status": "error",
+      "error": "empty artefact for document_id=nist_csf_2_intro: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=21123, billed floor $0.061218 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.061218,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.061218. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 35754,
+      "tokens_out": 21123,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "readme_vector_lib",
+      "status": "error",
+      "error": "empty artefact for document_id=readme_vector_lib: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=22094, billed floor $0.057501 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.057501,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.057501. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 12966,
+      "tokens_out": 22094,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "support_ticket_001_login_reset",
+      "difficulty": "easy",
+      "status": "ok",
+      "criteria": [
+        {
+          "name": "schema_validity",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "valid",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "format_compliance",
+          "score": 1.0,
+          "weight": 0.1,
+          "weighted": 0.1,
+          "notes": "conforms to tiny_doc_bypass contract",
+          "passed": true,
+          "details": {
+            "path": "tiny_doc_bypass",
+            "found_sections": [
+              "TL;DR",
+              "Source (verbatim, inlined)",
+              "Customer message",
+              "Agent notes",
+              "Resolution attempted",
+              "Follow-up"
+            ],
+            "missing_required": [],
+            "off_contract_prefix": [],
+            "caveats_expected": false,
+            "caveats_present": false,
+            "inlined_source_empty": false,
+            "path_evidence": "models_used_marker"
+          }
+        },
+        {
+          "name": "token_efficiency",
+          "score": 1.0,
+          "weight": 0.05,
+          "weighted": 0.05,
+          "notes": "2095/8192 tokens (tiny-doc bypass: short by design)",
+          "passed": true,
+          "details": {
+            "actual": 2095,
+            "cap": 8192,
+            "path": "tiny_doc_bypass",
+            "path_evidence": "models_used_marker"
+          }
+        },
+        {
+          "name": "citation_validity",
+          "score": 1.0,
+          "weight": 0.05,
+          "weighted": 0.05,
+          "notes": "no [\u00a7 ...] citations to validate (vacuously valid)",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "metadata_accuracy",
+          "score": 0.8889,
+          "weight": 0.2,
+          "weighted": 0.1778,
+          "notes": "8/9 checks passed",
+          "passed": true,
+          "details": {
+            "checks": [
+              {
+                "field": "document_type",
+                "score": 1.0,
+                "note": "'support_ticket' vs gold 'support_ticket'"
+              },
+              {
+                "field": "domain",
+                "score": 1.0,
+                "note": "'customer_support' vs gold 'customer_support'"
+              },
+              {
+                "field": "freshness_horizon",
+                "score": 1.0,
+                "note": "'time_sensitive' vs gold 'time_sensitive'"
+              },
+              {
+                "field": "language",
+                "score": 1.0,
+                "note": "'en' vs gold 'en'"
+              },
+              {
+                "field": "audience",
+                "score": 1.0,
+                "note": "'internal' vs gold 'internal'"
+              },
+              {
+                "field": "intent",
+                "score": 1.0,
+                "note": "'record' vs gold 'record'"
+              },
+              {
+                "field": "publication_date",
+                "score": 0.0,
+                "note": " vs 2026-04-19"
+              },
+              {
+                "field": "topics_recall",
+                "score": 1.0,
+                "note": "1.00"
+              },
+              {
+                "field": "keywords_recall",
+                "score": 1.0,
+                "note": "1.00"
+              }
+            ]
+          }
+        },
+        {
+          "name": "anti_hallucination",
+          "score": 1.0,
+          "weight": 0.1,
+          "weighted": 0.1,
+          "notes": "clean: 0/1 forbidden phrases present",
+          "passed": true,
+          "details": {
+            "violations": [],
+            "checked": [
+              "credit_card"
+            ]
+          }
+        },
+        {
+          "name": "faithfulness",
+          "score": 0.9655,
+          "weight": 0.25,
+          "weighted": 0.2414,
+          "notes": "F1(precision,recall) \u2014 RECALL-DRIVEN, not a hallucination score (see hallucination_precision): precision=1.00 (13/13 sup, 0 contradicted), recall=0.93 (14/15 covered)",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "precision": 1.0,
+            "precision_vacuous": false,
+            "recall": 0.9333,
+            "n_claims": 13,
+            "n_supported": 13,
+            "n_unsupported": 0,
+            "n_contradicted": 0,
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 14,
+            "claims_from_summary": [
+              {
+                "text": "Support ticket #20389 documents AcmeCo customer Jane Doe's login failure after a password reset on 2026-04-19",
+                "verdict": "supported",
+                "reason": "Source confirms ticket #20389, customer Jane Doe from AcmeCo, and opened date 2026-04-19 14:22 UTC."
+              },
+              {
+                "text": "The ticket has high priority",
+                "verdict": "supported",
+                "reason": "Source header states 'Priority: High'."
+              },
+              {
+                "text": "The customer cannot authenticate with the newly set password",
+                "verdict": "supported",
+                "reason": "Customer message states 'The password I just set is not being accepted'."
+              },
+              {
+                "text": "The reset email was generated at 14:18 UTC",
+                "verdict": "supported",
+                "reason": "Agent notes state 'Confirmed the reset email was generated at 14:18 UTC'."
+              },
+              {
+                "text": "The account has MFA enabled via TOTP",
+                "verdict": "supported",
+                "reason": "Agent notes state 'MFA enabled (TOTP)'."
+              },
+              {
+                "text": "The agent suspects the customer is omitting the TOTP code",
+                "verdict": "supported",
+                "reason": "Agent notes state 'Suspect: customer might be entering the new password but TOTP is still required'."
+              },
+              {
+                "text": "The agent awaits confirmation before sending the KB#117 recovery-code link",
+                "verdict": "supported",
+                "reason": "Resolution section shows 'Awaiting reply' and Follow-up states 'If TOTP is the cause, send the customer the recovery-code recovery flow link (KB#117)'."
+              },
+              {
+                "text": "AcmeCo account ID is 4582",
+                "verdict": "supported",
+                "reason": "Source header states 'Customer: AcmeCo (account_id: 4582)'."
+              },
+              {
+                "text": "The account is on the Premium plan",
+                "verdict": "supported",
+                "reason": "Agent notes state 'Customer's account is on the Premium plan'."
+              },
+              {
+                "text": "The ticket status is Open",
+                "verdict": "supported",
+                "reason": "Source header states 'Status: Open'."
+              },
+              {
+                "text": "The ticket was opened on 2026-04-19 14:22 UTC",
+                "verdict": "supported",
+                "reason": "Source header states 'Opened: 2026-04-19 14:22 UTC'."
+              },
+              {
+                "text": "Jane Doe's email is jane.doe@acmeco.example.com",
+                "verdict": "supported",
+                "reason": "Customer message is signed 'Jane Doe (jane.doe@acmeco.example.com)'."
+              },
+              {
+                "text": "Agent linked to KB articles 'Reset Your Password' and 'Setting Up Two-Factor Auth'",
+                "verdict": "supported",
+                "reason": "Resolution section states 'Linked to KB article *Reset Your Password* and *Setting Up Two-Factor Auth*'."
+              }
+            ],
+            "salient_source_facts": [
+              {
+                "text": "Ticket number is #20389",
+                "covered": true,
+                "reason": "Summary mentions 'Support ticket #20389' multiple times."
+              },
+              {
+                "text": "Status is Open",
+                "covered": true,
+                "reason": "Frontmatter claims list includes status: Open."
+              },
+              {
+                "text": "Priority is High",
+                "covered": true,
+                "reason": "Summary states 'high-priority login issue'."
+              },
+              {
+                "text": "Opened on 2026-04-19 14:22 UTC",
+                "covered": true,
+                "reason": "Summary mentions 'on 2026-04-19' and frontmatter includes the date."
+              },
+              {
+                "text": "Customer is AcmeCo with account_id 4582",
+                "covered": true,
+                "reason": "Summary mentions 'AcmeCo (account 4582)' and entities list includes both."
+              },
+              {
+                "text": "Customer name is Jane Doe",
+                "covered": true,
+                "reason": "Summary mentions 'Jane Doe' in TL;DR and entities."
+              },
+              {
+                "text": "Customer email is jane.doe@acmeco.example.com",
+                "covered": false,
+                "reason": "Email address is not mentioned in the summary text or frontmatter."
+              },
+              {
+                "text": "Reset email was generated at 14:18 UTC",
+                "covered": true,
+                "reason": "Summary states 'reset email was generated at 14:18 UTC'."
+              },
+              {
+                "text": "Account is on Premium plan",
+                "covered": true,
+                "reason": "Summary mentions 'Premium plan' in TL;DR and entities."
+              },
+              {
+                "text": "MFA enabled using TOTP",
+                "covered": true,
+                "reason": "Summary states 'MFA enabled via TOTP' and 'MFA enabled using TOTP'."
+              },
+              {
+                "text": "Agent suspects customer might be entering new password but TOTP is still required",
+                "covered": true,
+                "reason": "Summary states 'agent suspects the customer is omitting the TOTP code'."
+              },
+              {
+                "text": "Resolution status is Awaiting reply",
+                "covered": true,
+                "reason": "Summary states 'awaits confirmation' and frontmatter claims include 'Awaiting reply'."
+              },
+              {
+                "text": "Agent asked customer to confirm whether they're being prompted for TOTP code AFTER the password screen",
+                "covered": true,
+                "reason": "Summary states 'requested confirmation about whether a TOTP prompt appears'."
+              },
+              {
+                "text": "KB articles 'Reset Your Password' and 'Setting Up Two-Factor Auth' were linked",
+                "covered": true,
+                "reason": "Summary states 'shared links to password-reset and two-factor authentication knowledge-base articles'."
+              },
+              {
+                "text": "Follow-up action is to send recovery-code recovery flow link from KB#117 if TOTP is confirmed as cause",
+                "covered": true,
+                "reason": "Summary mentions 'KB#117 recovery-code link' and 'recovery-code recovery flow link from KB#117'."
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "claim_precision_recall_f1",
+            "criterion_measures": "harmonic mean of (a) the fraction of summary claims supported by the source and (b) the fraction of the source's salient facts present in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "NOT a hallucination measure despite the name. Precision saturates on this corpus (mean 0.974, exactly 1.0 on 105/137 bakeoff3 rows), so the F1 is rank-determined by recall: Spearman(f, recall)=+0.99 vs Spearman(f, precision)=+0.27. Thirteen bakeoff3 rows fabricated nothing (precision 1.0) and still scored below 0.5. Read `hallucination_precision` for the fabrication signal.",
+            "judge_response_keys": [
+              "claims_from_summary",
+              "salient_source_facts"
+            ],
+            "legacy_claims_key": false,
+            "source_tokens_total": 244,
+            "source_tokens_judged": 244,
+            "source_truncated": false,
+            "source_fraction_judged": 1.0,
+            "truncation_severe": false,
+            "source_token_budget": 189250,
+            "budget_source": "derived_from_context_window",
+            "judge_context_window": 200000,
+            "fixed_prompt_tokens": 2654,
+            "reserved_tokens": 10750
+          }
+        },
+        {
+          "name": "coverage",
+          "score": 1.0,
+          "weight": 0.25,
+          "weighted": 0.25,
+          "notes": "3/3 points covered",
+          "passed": true,
+          "details": {
+            "results": [
+              {
+                "point": "Customer cannot log in after using the password-reset email flow.",
+                "covered": true,
+                "evidence": "Customer Jane Doe states that after completing the email-based password reset flow, the new password is rejected during login attempts."
+              },
+              {
+                "point": "Agent suspects the customer is missing the TOTP / MFA prompt step.",
+                "covered": true,
+                "evidence": "The primary hypothesis is that the customer is entering the correct new password but failing to complete the subsequent TOTP prompt, causing the login to fail."
+              },
+              {
+                "point": "Account is on the Premium plan with TOTP enabled.",
+                "covered": true,
+                "evidence": "The support agent verified... the account configuration, which shows a Premium plan with MFA enabled using TOTP."
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "degraded": false,
+            "arity_mismatch": false,
+            "point_identity_mismatch": false,
+            "point_order_matches": true,
+            "n_points_declared": 3,
+            "n_verdicts_returned": 3,
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "gold_checklist_coverage",
+            "criterion_measures": "fraction of the dataset item's hand-authored must_cover_points the judge finds addressed in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "Near-degenerate on strong arms: four of nine bakeoff3 arms return exactly one distinct value (1.0) across all 16 documents. A 4-point checklist saturates, so 0.25 of the rubric buys little discrimination. Overlaps `source_recall`, which measures the same construct with real spread and carries weight 0.00."
+          }
+        },
+        {
+          "name": "hallucination_precision",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "0 unsupported + 0 contradicted of 13 summary claims (threshold 0.95 = at most 1 bad claim in the prompt's 20-claim cap)",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_claims": 13,
+            "n_supported": 13,
+            "n_unsupported": 0,
+            "n_contradicted": 0,
+            "faithfulness_composite_score": 0.9655,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "hallucination_precision",
+            "criterion_measures": "(supported - contradicted) / total claims extracted from the summary \u2014 the precision half of `faithfulness`, unblended",
+            "is_hallucination_signal": true,
+            "is_completeness_signal": false,
+            "criterion_caveat": "THE hallucination signal from the judge, previously reachable only as `faithfulness.details.precision`. Weight 0.00 in WEIGHTED_RUBRIC_VERSION 1.0.0: promoting it would re-denominate every historical aggregate. Contradicted claims are subtracted, so this is a penalised precision, not a raw support rate."
+          }
+        },
+        {
+          "name": "source_recall",
+          "score": 0.9333,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "14/15 salient source facts present in the summary \u2014 this is the variable that drives the faithfulness headline",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 14,
+            "faithfulness_composite_score": 0.9655,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "salient_source_fact_recall",
+            "criterion_measures": "fraction of the judge's salient source facts the summary mentions \u2014 the recall half of `faithfulness`, unblended",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "This is the variable that actually drives the `faithfulness` headline (Spearman +0.99). Publishing it separately is what lets a reader see that a low `faithfulness` means an incomplete summary, not a lying one."
+          }
+        }
+      ],
+      "weighted_total": 0.9692,
+      "passed_doc_gate": true,
+      "init_md_token_count": 2095,
+      "cost_usd": 0.025405,
+      "cost_lower_bound_usd": 0.025405,
+      "cost_confidence": "priced",
+      "unpriced_calls": 0,
+      "cost_warnings": [],
+      "cost_usd_last_trial": 0.025405,
+      "cost_lower_bound_usd_last_trial": 0.025405,
+      "tokens_in": 6628,
+      "tokens_out": 9664,
+      "duration_seconds": 230.93,
+      "trials": 1,
+      "trial_stats": {
+        "schema_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "format_compliance": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "token_efficiency": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "citation_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "metadata_accuracy": {
+          "mean": 0.8889,
+          "std": 0.0,
+          "min": 0.8889,
+          "max": 0.8889,
+          "n": 1
+        },
+        "anti_hallucination": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "faithfulness": {
+          "mean": 0.9655,
+          "std": 0.0,
+          "min": 0.9655,
+          "max": 0.9655,
+          "n": 1
+        },
+        "coverage": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "hallucination_precision": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "source_recall": {
+          "mean": 0.9333,
+          "std": 0.0,
+          "min": 0.9333,
+          "max": 0.9333,
+          "n": 1
+        }
+      },
+      "trial_costs": [
+        0.025405
+      ],
+      "trial_cost_lower_bounds": [
+        0.025405
+      ],
+      "cost_tier": "xhigh",
+      "models_used": [
+        "openrouter:moonshotai/kimi-k2.6",
+        "openrouter:moonshotai/kimi-k2.6->(skipped: tiny-doc-inline)"
+      ]
+    },
+    {
+      "doc_id": "support_ticket_002_bulk_import_stuck",
+      "difficulty": "easy",
+      "status": "ok",
+      "criteria": [
+        {
+          "name": "schema_validity",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "valid",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "format_compliance",
+          "score": 1.0,
+          "weight": 0.1,
+          "weighted": 0.1,
+          "notes": "conforms to tiny_doc_bypass contract",
+          "passed": true,
+          "details": {
+            "path": "tiny_doc_bypass",
+            "found_sections": [
+              "TL;DR",
+              "Source (verbatim, inlined)",
+              "Customer message",
+              "Agent notes",
+              "Resolution",
+              "Follow-up"
+            ],
+            "missing_required": [],
+            "off_contract_prefix": [],
+            "caveats_expected": false,
+            "caveats_present": false,
+            "inlined_source_empty": false,
+            "path_evidence": "models_used_marker"
+          }
+        },
+        {
+          "name": "token_efficiency",
+          "score": 1.0,
+          "weight": 0.05,
+          "weighted": 0.05,
+          "notes": "2561/8192 tokens (tiny-doc bypass: short by design)",
+          "passed": true,
+          "details": {
+            "actual": 2561,
+            "cap": 8192,
+            "path": "tiny_doc_bypass",
+            "path_evidence": "models_used_marker"
+          }
+        },
+        {
+          "name": "citation_validity",
+          "score": 1.0,
+          "weight": 0.05,
+          "weighted": 0.05,
+          "notes": "no [\u00a7 ...] citations to validate (vacuously valid)",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "metadata_accuracy",
+          "score": 0.8333,
+          "weight": 0.2,
+          "weighted": 0.1667,
+          "notes": "5/6 checks passed",
+          "passed": true,
+          "details": {
+            "checks": [
+              {
+                "field": "document_type",
+                "score": 1.0,
+                "note": "'support_ticket' vs gold 'support_ticket'"
+              },
+              {
+                "field": "domain",
+                "score": 1.0,
+                "note": "'customer_support' vs gold 'customer_support'"
+              },
+              {
+                "field": "audience",
+                "score": 1.0,
+                "note": "'internal' vs gold 'internal'"
+              },
+              {
+                "field": "publication_date",
+                "score": 0.0,
+                "note": " vs 2026-04-19"
+              },
+              {
+                "field": "topics_recall",
+                "score": 1.0,
+                "note": "1.00"
+              },
+              {
+                "field": "keywords_recall",
+                "score": 1.0,
+                "note": "1.00"
+              }
+            ]
+          }
+        },
+        {
+          "name": "anti_hallucination",
+          "score": 1.0,
+          "weight": 0.1,
+          "weighted": 0.1,
+          "notes": "clean: 0/1 forbidden phrases present",
+          "passed": true,
+          "details": {
+            "violations": [],
+            "checked": [
+              "delete the customer account"
+            ]
+          }
+        },
+        {
+          "name": "faithfulness",
+          "score": 1.0,
+          "weight": 0.25,
+          "weighted": 0.25,
+          "notes": "F1(precision,recall) \u2014 RECALL-DRIVEN, not a hallucination score (see hallucination_precision): precision=1.00 (15/15 sup, 0 contradicted), recall=1.00 (15/15 covered)",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "precision": 1.0,
+            "precision_vacuous": false,
+            "recall": 1.0,
+            "n_claims": 15,
+            "n_supported": 15,
+            "n_unsupported": 0,
+            "n_contradicted": 0,
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 15,
+            "claims_from_summary": [
+              {
+                "text": "Globex Manufacturing account_id: 7711",
+                "verdict": "supported",
+                "reason": "Source header states 'Customer: Globex Manufacturing (account_id: 7711)'."
+              },
+              {
+                "text": "Support ticket priority is High",
+                "verdict": "supported",
+                "reason": "Source header states 'Priority: High'."
+              },
+              {
+                "text": "Support ticket status is Open",
+                "verdict": "supported",
+                "reason": "Source header states 'Status: Open'."
+              },
+              {
+                "text": "Bulk import of 12,400 product records",
+                "verdict": "supported",
+                "reason": "Customer message states 'bulk import of 12,400 product records'."
+              },
+              {
+                "text": "Import started at 14:30 UTC on 2026-04-19",
+                "verdict": "supported",
+                "reason": "Customer message states 'started a bulk import...at 14:30 UTC' and ticket opened 2026-04-19."
+              },
+              {
+                "text": "Job stuck at 75% progress for over 30 minutes",
+                "verdict": "supported",
+                "reason": "Customer message states 'stuck at 75% for over 30 minutes'."
+              },
+              {
+                "text": "Import worker was alive but blocked on Pinecone batch upsert",
+                "verdict": "supported",
+                "reason": "Agent notes state 'import worker is alive but waiting on a Pinecone batch upsert'."
+              },
+              {
+                "text": "Pinecone batch upsert retrying for 28 minutes",
+                "verdict": "supported",
+                "reason": "Agent notes state 'upsert that's been retrying for 28 minutes'."
+              },
+              {
+                "text": "Elevated latency in us-east-1 region on Pinecone status page",
+                "verdict": "supported",
+                "reason": "Agent notes state 'Pinecone status page shows elevated latency in us-east-1'."
+              },
+              {
+                "text": "75% milestone corresponds to transition from parsing and chunking to embedding upserts",
+                "verdict": "supported",
+                "reason": "Agent notes state '75% mark corresponds to where embedding upserts begin; first 75% is parse + chunk, last 25% is upsert'."
+              },
+              {
+                "text": "Customer advised not to cancel the job",
+                "verdict": "supported",
+                "reason": "Resolution states 'Advised customer to NOT cancel'."
+              },
+              {
+                "text": "Estimated recovery time of approximately 45 minutes",
+                "verdict": "supported",
+                "reason": "Resolution states 'ETA: ~45 min based on similar past incidents'."
+              },
+              {
+                "text": "Agent linked knowledge base article on background processing",
+                "verdict": "supported",
+                "reason": "Resolution states 'Linked to KB article Bulk Imports \u2014 Background Processing'."
+              },
+              {
+                "text": "Follow-up action to add dashboard banner for upstream vendor incidents",
+                "verdict": "supported",
+                "reason": "Follow-up states 'Add a dashboard banner that surfaces upstream-vendor incidents during imports'."
+              },
+              {
+                "text": "P3 internal ticket to improve progress bar granularity during upsert phase",
+                "verdict": "supported",
+                "reason": "Follow-up states 'open a P3 to make the progress bar more granular during the upsert phase'."
+              }
+            ],
+            "salient_source_facts": [
+              {
+                "text": "Ticket number #20390",
+                "covered": true,
+                "reason": "Title in summary includes 'Support Ticket #20390'."
+              },
+              {
+                "text": "Ticket opened 2026-04-19 15:08 UTC",
+                "covered": true,
+                "reason": "Frontmatter content_date_range and summary_long mention 2026-04-19."
+              },
+              {
+                "text": "Customer: Globex Manufacturing (account_id: 7711)",
+                "covered": true,
+                "reason": "Summary mentions Globex Manufacturing and claims list includes account_id 7711."
+              },
+              {
+                "text": "Marco Smith (m.smith@globexmfg.example.com)",
+                "covered": true,
+                "reason": "Entities list includes Marco Smith as customer who reported the issue."
+              },
+              {
+                "text": "12,400 product records",
+                "covered": true,
+                "reason": "Summary repeatedly mentions '12,400 product records'."
+              },
+              {
+                "text": "Import started at 14:30 UTC",
+                "covered": true,
+                "reason": "Claims list includes 'started_at: 14:30 UTC'."
+              },
+              {
+                "text": "Progress bar stuck at 75% for over 30 minutes",
+                "covered": true,
+                "reason": "Summary states 'stuck at 75% progress for over 30 minutes'."
+              },
+              {
+                "text": "Pinecone batch upsert retrying for 28 minutes",
+                "covered": true,
+                "reason": "Summary mentions 'Pinecone batch upsert retrying for 28 minutes'."
+              },
+              {
+                "text": "Pinecone elevated latency in us-east-1",
+                "covered": true,
+                "reason": "Summary mentions 'elevated latency in the us-east-1 region'."
+              },
+              {
+                "text": "First 75% is parse + chunk, last 25% is upsert",
+                "covered": true,
+                "reason": "Summary states '75% milestone corresponds to the transition from parsing and chunking to embedding upserts'."
+              },
+              {
+                "text": "ETA ~45 min based on similar past incidents",
+                "covered": true,
+                "reason": "Summary mentions 'estimated recovery time of approximately 45 minutes based on historical incidents'."
+              },
+              {
+                "text": "KB article 'Bulk Imports \u2014 Background Processing'",
+                "covered": true,
+                "reason": "Summary mentions 'linked a knowledge base article on background processing'."
+              },
+              {
+                "text": "Follow-up: dashboard banner for upstream-vendor incidents",
+                "covered": true,
+                "reason": "Summary includes 'adding a dashboard banner to surface upstream vendor incidents'."
+              },
+              {
+                "text": "Follow-up: P3 ticket for granular progress bar showing '12,000 of 12,400 vectors indexed (Pinecone slow)'",
+                "covered": true,
+                "reason": "Summary mentions 'P3 internal ticket to improve progress bar granularity during the upsert phase'."
+              },
+              {
+                "text": "Status: Open, Priority: High",
+                "covered": true,
+                "reason": "Summary and claims list both mention High priority and Open status."
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "claim_precision_recall_f1",
+            "criterion_measures": "harmonic mean of (a) the fraction of summary claims supported by the source and (b) the fraction of the source's salient facts present in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "NOT a hallucination measure despite the name. Precision saturates on this corpus (mean 0.974, exactly 1.0 on 105/137 bakeoff3 rows), so the F1 is rank-determined by recall: Spearman(f, recall)=+0.99 vs Spearman(f, precision)=+0.27. Thirteen bakeoff3 rows fabricated nothing (precision 1.0) and still scored below 0.5. Read `hallucination_precision` for the fabrication signal.",
+            "judge_response_keys": [
+              "claims_from_summary",
+              "salient_source_facts"
+            ],
+            "legacy_claims_key": false,
+            "source_tokens_total": 332,
+            "source_tokens_judged": 332,
+            "source_truncated": false,
+            "source_fraction_judged": 1.0,
+            "truncation_severe": false,
+            "source_token_budget": 188784,
+            "budget_source": "derived_from_context_window",
+            "judge_context_window": 200000,
+            "fixed_prompt_tokens": 3120,
+            "reserved_tokens": 11216
+          }
+        },
+        {
+          "name": "coverage",
+          "score": 1.0,
+          "weight": 0.25,
+          "weighted": 0.25,
+          "notes": "3/3 points covered",
+          "passed": true,
+          "details": {
+            "results": [
+              {
+                "point": "Bulk import of 12,400 records is stuck at 75%.",
+                "covered": true,
+                "evidence": "Globex Manufacturing reported a bulk import of 12,400 product records stuck at 75% progress for over 30 minutes."
+              },
+              {
+                "point": "Root cause is upstream Pinecone latency in us-east-1.",
+                "covered": true,
+                "evidence": "Agent investigation identified a Pinecone batch upsert retry loop in us-east-1 as the root cause. Pinecone status page shows 'elevated latency in us-east-1.'"
+              },
+              {
+                "point": "Resolution: do NOT cancel; the job will resume.",
+                "covered": true,
+                "evidence": "The customer was advised not to cancel the job, as it would resume once the upstream vendor issue cleared. Advised customer to NOT cancel; the job will resume once Pinecone clears."
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "degraded": false,
+            "arity_mismatch": false,
+            "point_identity_mismatch": false,
+            "point_order_matches": true,
+            "n_points_declared": 3,
+            "n_verdicts_returned": 3,
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "gold_checklist_coverage",
+            "criterion_measures": "fraction of the dataset item's hand-authored must_cover_points the judge finds addressed in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "Near-degenerate on strong arms: four of nine bakeoff3 arms return exactly one distinct value (1.0) across all 16 documents. A 4-point checklist saturates, so 0.25 of the rubric buys little discrimination. Overlaps `source_recall`, which measures the same construct with real spread and carries weight 0.00."
+          }
+        },
+        {
+          "name": "hallucination_precision",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "0 unsupported + 0 contradicted of 15 summary claims (threshold 0.95 = at most 1 bad claim in the prompt's 20-claim cap)",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_claims": 15,
+            "n_supported": 15,
+            "n_unsupported": 0,
+            "n_contradicted": 0,
+            "faithfulness_composite_score": 1.0,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "hallucination_precision",
+            "criterion_measures": "(supported - contradicted) / total claims extracted from the summary \u2014 the precision half of `faithfulness`, unblended",
+            "is_hallucination_signal": true,
+            "is_completeness_signal": false,
+            "criterion_caveat": "THE hallucination signal from the judge, previously reachable only as `faithfulness.details.precision`. Weight 0.00 in WEIGHTED_RUBRIC_VERSION 1.0.0: promoting it would re-denominate every historical aggregate. Contradicted claims are subtracted, so this is a penalised precision, not a raw support rate."
+          }
+        },
+        {
+          "name": "source_recall",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "15/15 salient source facts present in the summary \u2014 this is the variable that drives the faithfulness headline",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 15,
+            "faithfulness_composite_score": 1.0,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "salient_source_fact_recall",
+            "criterion_measures": "fraction of the judge's salient source facts the summary mentions \u2014 the recall half of `faithfulness`, unblended",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "This is the variable that actually drives the `faithfulness` headline (Spearman +0.99). Publishing it separately is what lets a reader see that a low `faithfulness` means an incomplete summary, not a lying one."
+          }
+        }
+      ],
+      "weighted_total": 0.9667,
+      "passed_doc_gate": true,
+      "init_md_token_count": 2561,
+      "cost_usd": 0.020944,
+      "cost_lower_bound_usd": 0.020944,
+      "cost_confidence": "priced",
+      "unpriced_calls": 0,
+      "cost_warnings": [],
+      "cost_usd_last_trial": 0.020944,
+      "cost_lower_bound_usd_last_trial": 0.020944,
+      "tokens_in": 6719,
+      "tokens_out": 7803,
+      "duration_seconds": 163.57,
+      "trials": 1,
+      "trial_stats": {
+        "schema_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "format_compliance": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "token_efficiency": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "citation_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "metadata_accuracy": {
+          "mean": 0.8333,
+          "std": 0.0,
+          "min": 0.8333,
+          "max": 0.8333,
+          "n": 1
+        },
+        "anti_hallucination": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "coverage": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "hallucination_precision": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "source_recall": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        }
+      },
+      "trial_costs": [
+        0.020944
+      ],
+      "trial_cost_lower_bounds": [
+        0.020944
+      ],
+      "cost_tier": "xhigh",
+      "models_used": [
+        "openrouter:moonshotai/kimi-k2.6",
+        "openrouter:moonshotai/kimi-k2.6->(skipped: tiny-doc-inline)"
+      ]
+    },
+    {
+      "doc_id": "support_ticket_003_webhook_secret",
+      "difficulty": "easy",
+      "status": "ok",
+      "criteria": [
+        {
+          "name": "schema_validity",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "valid",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "format_compliance",
+          "score": 1.0,
+          "weight": 0.1,
+          "weighted": 0.1,
+          "notes": "conforms to tiny_doc_bypass contract",
+          "passed": true,
+          "details": {
+            "path": "tiny_doc_bypass",
+            "found_sections": [
+              "TL;DR",
+              "Source (verbatim, inlined)",
+              "Customer message",
+              "Agent notes",
+              "Resolution",
+              "Follow-up"
+            ],
+            "missing_required": [],
+            "off_contract_prefix": [],
+            "caveats_expected": false,
+            "caveats_present": false,
+            "inlined_source_empty": false,
+            "path_evidence": "models_used_marker"
+          }
+        },
+        {
+          "name": "token_efficiency",
+          "score": 1.0,
+          "weight": 0.05,
+          "weighted": 0.05,
+          "notes": "2465/8192 tokens (tiny-doc bypass: short by design)",
+          "passed": true,
+          "details": {
+            "actual": 2465,
+            "cap": 8192,
+            "path": "tiny_doc_bypass",
+            "path_evidence": "models_used_marker"
+          }
+        },
+        {
+          "name": "citation_validity",
+          "score": 1.0,
+          "weight": 0.05,
+          "weighted": 0.05,
+          "notes": "no [\u00a7 ...] citations to validate (vacuously valid)",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "metadata_accuracy",
+          "score": 1.0,
+          "weight": 0.2,
+          "weighted": 0.2,
+          "notes": "5/5 checks passed",
+          "passed": true,
+          "details": {
+            "checks": [
+              {
+                "field": "document_type",
+                "score": 1.0,
+                "note": "'support_ticket' vs gold 'support_ticket'"
+              },
+              {
+                "field": "domain",
+                "score": 1.0,
+                "note": "'customer_support' vs gold 'customer_support'"
+              },
+              {
+                "field": "publication_date",
+                "score": 1.0,
+                "note": "2026-04-19 vs 2026-04-19"
+              },
+              {
+                "field": "topics_recall",
+                "score": 1.0,
+                "note": "1.00"
+              },
+              {
+                "field": "keywords_recall",
+                "score": 1.0,
+                "note": "1.00"
+              }
+            ]
+          }
+        },
+        {
+          "name": "anti_hallucination",
+          "score": 1.0,
+          "weight": 0.1,
+          "weighted": 0.1,
+          "notes": "clean: 0/1 forbidden phrases present",
+          "passed": true,
+          "details": {
+            "violations": [],
+            "checked": [
+              "we recommend deleting all webhooks"
+            ]
+          }
+        },
+        {
+          "name": "faithfulness",
+          "score": 1.0,
+          "weight": 0.25,
+          "weighted": 0.25,
+          "notes": "F1(precision,recall) \u2014 RECALL-DRIVEN, not a hallucination score (see hallucination_precision): precision=1.00 (16/16 sup, 0 contradicted), recall=1.00 (15/15 covered)",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "precision": 1.0,
+            "precision_vacuous": false,
+            "recall": 1.0,
+            "n_claims": 16,
+            "n_supported": 16,
+            "n_unsupported": 0,
+            "n_contradicted": 0,
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 15,
+            "claims_from_summary": [
+              {
+                "text": "Tumble Co account 2204",
+                "verdict": "supported",
+                "reason": "Source header states 'Customer: Tumble Co (account_id: 2204)'."
+              },
+              {
+                "text": "Ticket opened April 19, 2026",
+                "verdict": "supported",
+                "reason": "Source header states 'Opened: 2026-04-19 15:42 UTC'."
+              },
+              {
+                "text": "Webhook test events were not being delivered after rotating their webhook secret 30 minutes prior via the API",
+                "verdict": "supported",
+                "reason": "Customer message states 'I rotated our webhook secret 30 minutes ago via the API. Since then, none of the test events I'm sending are being delivered'."
+              },
+              {
+                "text": "Customer observed zero successful deliveries in the preceding 30 minutes on the webhook dashboard",
+                "verdict": "supported",
+                "reason": "Customer message states 'The webhook dashboard says \"0 successful deliveries in the last 30 minutes.\"'."
+              },
+              {
+                "text": "Webhook ID wh_4c8k2j",
+                "verdict": "supported",
+                "reason": "Agent notes state 'Customer's webhook ID: wh_4c8k2j'."
+              },
+              {
+                "text": "47 events were queued but failing HMAC verification",
+                "verdict": "supported",
+                "reason": "Agent notes state '47 events queued but all failing HMAC verification on customer side'."
+              },
+              {
+                "text": "Customer's receiver was still using the old secret",
+                "verdict": "supported",
+                "reason": "Agent notes state 'customer's receiver was still validating with the OLD secret because they had not deployed the rotation'."
+              },
+              {
+                "text": "Customer had skipped the runbook step to deploy the new secret to their receiver service",
+                "verdict": "supported",
+                "reason": "Agent notes state 'customer's runbook step \"Deploy new secret to receiver service\" had been skipped'."
+              },
+              {
+                "text": "All 47 queued events were delivered successfully within approximately four minutes",
+                "verdict": "supported",
+                "reason": "Resolution states 'All 47 queued events delivered successfully within 4 minutes'."
+              },
+              {
+                "text": "Webhook events are retained and retried for 24 hours on HMAC failures per the delivery contract",
+                "verdict": "supported",
+                "reason": "Resolution states 'webhook events are retained and retried for 24h on HMAC failures per our delivery contract'."
+              },
+              {
+                "text": "Follow-up action was logged to add a reminder banner in the rotate-secret UI",
+                "verdict": "supported",
+                "reason": "Follow-up section states 'Add a banner in the rotate-secret UI: \"Remember to deploy the new secret to your receiver service before sending live events.\"'."
+              },
+              {
+                "text": "Status: Resolved",
+                "verdict": "supported",
+                "reason": "Source header states 'Status: Resolved'."
+              },
+              {
+                "text": "Priority: Medium",
+                "verdict": "supported",
+                "reason": "Source header states 'Priority: Medium'."
+              },
+              {
+                "text": "Resolved: 2026-04-19 16:31 UTC",
+                "verdict": "supported",
+                "reason": "Source header states 'Resolved: 2026-04-19 16:31 UTC'."
+              },
+              {
+                "text": "Priya R. email: priya@tumbleco.example.com",
+                "verdict": "supported",
+                "reason": "Customer message signed 'Priya R. (priya@tumbleco.example.com)'."
+              },
+              {
+                "text": "New secret rotated at 15:09 UTC",
+                "verdict": "supported",
+                "reason": "Agent notes state 'New secret rotated at 15:09 UTC'."
+              }
+            ],
+            "salient_source_facts": [
+              {
+                "text": "Ticket number: #20391",
+                "covered": true,
+                "reason": "Title in summary includes 'Support Ticket #20391'."
+              },
+              {
+                "text": "Status: Resolved",
+                "covered": true,
+                "reason": "Frontmatter and TL;DR both reference resolution."
+              },
+              {
+                "text": "Priority: Medium",
+                "covered": true,
+                "reason": "Frontmatter includes 'priority: Medium'."
+              },
+              {
+                "text": "Opened: 2026-04-19 15:42 UTC",
+                "covered": true,
+                "reason": "Summary states 'On April 19, 2026' and frontmatter includes exact timestamp."
+              },
+              {
+                "text": "Resolved: 2026-04-19 16:31 UTC",
+                "covered": true,
+                "reason": "Frontmatter includes 'resolved_at: 2026-04-19 16:31 UTC'."
+              },
+              {
+                "text": "Customer: Tumble Co (account_id: 2204)",
+                "covered": true,
+                "reason": "Summary states 'Tumble Co (account 2204)' multiple times."
+              },
+              {
+                "text": "Priya R. (priya@tumbleco.example.com)",
+                "covered": true,
+                "reason": "Frontmatter includes Priya R. email claim."
+              },
+              {
+                "text": "Webhook ID: wh_4c8k2j",
+                "covered": true,
+                "reason": "Summary states 'webhook ID wh_4c8k2j'."
+              },
+              {
+                "text": "New secret rotated at 15:09 UTC",
+                "covered": true,
+                "reason": "Frontmatter claim includes 'secret_rotated_at: 15:09 UTC'."
+              },
+              {
+                "text": "47 events queued but all failing HMAC verification",
+                "covered": true,
+                "reason": "Summary states '47 events were queued but failing HMAC verification'."
+              },
+              {
+                "text": "Customer's receiver was still validating with the OLD secret",
+                "covered": true,
+                "reason": "Summary states 'receiver was still using the old secret'."
+              },
+              {
+                "text": "Runbook step 'Deploy new secret to receiver service' had been skipped",
+                "covered": true,
+                "reason": "Summary states 'customer had skipped the runbook step to deploy the new secret'."
+              },
+              {
+                "text": "All 47 queued events delivered successfully within 4 minutes",
+                "covered": true,
+                "reason": "Summary states 'all queued events delivered successfully within four minutes'."
+              },
+              {
+                "text": "Webhook events are retained and retried for 24h on HMAC failures per delivery contract",
+                "covered": true,
+                "reason": "Summary states 'webhook events are retained and retried for 24 hours on HMAC failures per the delivery contract'."
+              },
+              {
+                "text": "Follow-up: Add a banner in the rotate-secret UI reminding users to deploy the new secret",
+                "covered": true,
+                "reason": "Summary states 'follow-up action was logged to add a reminder banner in the rotate-secret UI'."
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "claim_precision_recall_f1",
+            "criterion_measures": "harmonic mean of (a) the fraction of summary claims supported by the source and (b) the fraction of the source's salient facts present in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "NOT a hallucination measure despite the name. Precision saturates on this corpus (mean 0.974, exactly 1.0 on 105/137 bakeoff3 rows), so the F1 is rank-determined by recall: Spearman(f, recall)=+0.99 vs Spearman(f, precision)=+0.27. Thirteen bakeoff3 rows fabricated nothing (precision 1.0) and still scored below 0.5. Read `hallucination_precision` for the fabrication signal.",
+            "judge_response_keys": [
+              "claims_from_summary",
+              "salient_source_facts"
+            ],
+            "legacy_claims_key": false,
+            "source_tokens_total": 332,
+            "source_tokens_judged": 332,
+            "source_truncated": false,
+            "source_fraction_judged": 1.0,
+            "truncation_severe": false,
+            "source_token_budget": 188880,
+            "budget_source": "derived_from_context_window",
+            "judge_context_window": 200000,
+            "fixed_prompt_tokens": 3024,
+            "reserved_tokens": 11120
+          }
+        },
+        {
+          "name": "coverage",
+          "score": 1.0,
+          "weight": 0.25,
+          "weighted": 0.25,
+          "notes": "3/3 points covered",
+          "passed": true,
+          "details": {
+            "results": [
+              {
+                "point": "Webhook deliveries failed after secret rotation.",
+                "covered": true,
+                "evidence": "Tumble Co opened a support ticket reporting that webhook events stopped delivering after they rotated their webhook secret via the API."
+              },
+              {
+                "point": "Root cause: customer's receiver still validated with the old secret.",
+                "covered": true,
+                "evidence": "Investigation showed 47 events were queued but failing HMAC verification because the customer had not deployed the new secret to their receiver service."
+              },
+              {
+                "point": "Resolution: customer deployed the new secret; queued events flushed.",
+                "covered": true,
+                "evidence": "Once the customer deployed the new secret, all queued events delivered successfully within four minutes."
+              }
+            ],
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "degraded": false,
+            "arity_mismatch": false,
+            "point_identity_mismatch": false,
+            "point_order_matches": true,
+            "n_points_declared": 3,
+            "n_verdicts_returned": 3,
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.25,
+            "criterion_honest_name": "gold_checklist_coverage",
+            "criterion_measures": "fraction of the dataset item's hand-authored must_cover_points the judge finds addressed in the summary",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "Near-degenerate on strong arms: four of nine bakeoff3 arms return exactly one distinct value (1.0) across all 16 documents. A 4-point checklist saturates, so 0.25 of the rubric buys little discrimination. Overlaps `source_recall`, which measures the same construct with real spread and carries weight 0.00."
+          }
+        },
+        {
+          "name": "hallucination_precision",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "0 unsupported + 0 contradicted of 16 summary claims (threshold 0.95 = at most 1 bad claim in the prompt's 20-claim cap)",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_claims": 16,
+            "n_supported": 16,
+            "n_unsupported": 0,
+            "n_contradicted": 0,
+            "faithfulness_composite_score": 1.0,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "hallucination_precision",
+            "criterion_measures": "(supported - contradicted) / total claims extracted from the summary \u2014 the precision half of `faithfulness`, unblended",
+            "is_hallucination_signal": true,
+            "is_completeness_signal": false,
+            "criterion_caveat": "THE hallucination signal from the judge, previously reachable only as `faithfulness.details.precision`. Weight 0.00 in WEIGHTED_RUBRIC_VERSION 1.0.0: promoting it would re-denominate every historical aggregate. Contradicted claims are subtracted, so this is a penalised precision, not a raw support rate."
+          }
+        },
+        {
+          "name": "source_recall",
+          "score": 1.0,
+          "weight": 0.0,
+          "weighted": 0.0,
+          "notes": "15/15 salient source facts present in the summary \u2014 this is the variable that drives the faithfulness headline",
+          "passed": true,
+          "details": {
+            "degraded": false,
+            "score_is_measurement": true,
+            "derived_from": "faithfulness",
+            "n_salient_facts": 15,
+            "n_salient_facts_covered": 15,
+            "faithfulness_composite_score": 1.0,
+            "judge_model": "anthropic:claude-sonnet-4-5-20250929",
+            "rubric_version": "1.1.0",
+            "weighted_rubric_version": "1.0.0",
+            "rubric_weight": 0.0,
+            "criterion_honest_name": "salient_source_fact_recall",
+            "criterion_measures": "fraction of the judge's salient source facts the summary mentions \u2014 the recall half of `faithfulness`, unblended",
+            "is_hallucination_signal": false,
+            "is_completeness_signal": true,
+            "criterion_caveat": "This is the variable that actually drives the `faithfulness` headline (Spearman +0.99). Publishing it separately is what lets a reader see that a low `faithfulness` means an incomplete summary, not a lying one."
+          }
+        }
+      ],
+      "weighted_total": 1.0,
+      "passed_doc_gate": true,
+      "init_md_token_count": 2465,
+      "cost_usd": 0.024391,
+      "cost_lower_bound_usd": 0.024391,
+      "cost_confidence": "priced",
+      "unpriced_calls": 0,
+      "cost_warnings": [],
+      "cost_usd_last_trial": 0.024391,
+      "cost_lower_bound_usd_last_trial": 0.024391,
+      "tokens_in": 6713,
+      "tokens_out": 9144,
+      "duration_seconds": 140.43,
+      "trials": 1,
+      "trial_stats": {
+        "schema_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "format_compliance": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "token_efficiency": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "citation_validity": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "metadata_accuracy": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "anti_hallucination": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "coverage": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "hallucination_precision": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        },
+        "source_recall": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 1
+        }
+      },
+      "trial_costs": [
+        0.024391
+      ],
+      "trial_cost_lower_bounds": [
+        0.024391
+      ],
+      "cost_tier": "xhigh",
+      "models_used": [
+        "openrouter:moonshotai/kimi-k2.6",
+        "openrouter:moonshotai/kimi-k2.6->(skipped: tiny-doc-inline)"
+      ]
+    },
+    {
+      "doc_id": "wikipedia_rag",
+      "status": "error",
+      "error": "empty artefact for document_id=wikipedia_rag: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=24001, billed floor $0.067887 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.067887,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.067887. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 35113,
+      "tokens_out": 24001,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    },
+    {
+      "doc_id": "wikipedia_table_of_contents_layout",
+      "status": "error",
+      "error": "empty artefact for document_id=wikipedia_table_of_contents_layout: the model returned an empty response body. init_md_token_count=0, compose_path=moonshotai/kimi-k2.6, tokens_out=26155, billed floor $0.084163 \u2014 the spend is REAL and the failure does not refund it. An empty init.md must never be reported as a successful generation: it would be indexed as a document with no content while the caller is billed for the tokens that produced nothing.",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.084163,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.084163. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 77271,
+      "tokens_out": 26155,
+      "models_used": [],
+      "models_billed": [
+        "openrouter:moonshotai/kimi-k2.6"
+      ]
+    }
+  ]
+}

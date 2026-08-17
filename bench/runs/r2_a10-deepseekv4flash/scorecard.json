@@ -1,0 +1,682 @@
+{
+  "run_id": "run_1786979953",
+  "tag": "r2_a10-deepseekv4flash",
+  "hhem": {
+    "status": "not_scored",
+    "note": "hhem_faithfulness was NOT scored. It is a zero-weight diagnostic costing minutes per document, so it is computed post-hoc over the saved outputs: `bench hhem --tag r2_a10-deepseekv4flash`. Its absence means not-measured, never measured-and-fine."
+  },
+  "started_at": "2026-08-17T15:19:13.438696+00:00",
+  "finished_at": "2026-08-17T15:19:14.194748+00:00",
+  "schema_version": "v1.0.0",
+  "pipeline_version": "indexer-poc@dev",
+  "extract_deployment": "gpt-4.1-mini",
+  "compose_deployment": "gpt-5.5",
+  "judge_skipped": false,
+  "provenance": {
+    "provenance_version": "1",
+    "complete": false,
+    "citable": false,
+    "blockers": [
+      "judge_degraded: 0/0 faithfulness responses were schema-complete (0.0 < 0.95); the faithfulness column is not citable",
+      "judge_never_calibrated: no human-vs-judge kappa exists, so the 0.50-weight judge criteria are unvalidated",
+      "failed_docs: 16 of 16 attempted documents RAISED and contributed no score: {'adversarial_minimal_globex': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'arxiv_attention_is_all_you_need': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'arxiv_layoutlm_v3': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'blog_rag_vs_finetuning': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'contract_msa_acme_globex': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'faq_billing': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'gutenberg_alice_excerpt': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'hearing_ai_game_changers_2018': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'nac_science_committee_minutes_2024': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'nist_csf_2_intro': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'readme_vector_lib': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'support_ticket_001_login_reset': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'support_ticket_002_bulk_import_stuck': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'support_ticket_003_webhook_secret': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'wikipedia_rag': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}', 'wikipedia_table_of_contents_layout': 'openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {\\'error\\': {\\'message\\': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request\\'s provider.only preference permits only: deepinfra/fp4.\", \\'code\\': 404, \\'metadata\\': {\\'available_providers\\': [\\'streamlake\\', \\'decart\\', \\'digitalocean\\', \\'deepinfra\\', \\'open-inference\\', \\'gmicloud\\', \\'sail-research\\', \\'relace\\', \\'baseten\\', \\'coreweave\\', \\'inceptron\\', \\'morph\\', \\'fireworks\\', \\'akashml\\', \\'novita\\', \\'together\\', \\'parasail\\', \\'atlas-cloud\\', \\'siliconflow\\', \\'ambient\\', \\'baidu\\', \\'mancer\\', \\'io-net\\', \\'venice\\', \\'phala\\', \\'deepseek\\', \\'wafer\\', \\'cloudflare\\'], \\'requested_providers\\': [\\'deepinfra/fp4\\']}}}'}. Every aggregate in this file describes the 0 that survived \u2014 a document that crashes the pipeline is not a document that scored the mean",
+      "partial_corpus: scored 0 of 16 documents (0%); the mean describes the subset, not the corpus",
+      "cost_incomplete: 16 document(s) (adversarial_minimal_globex, arxiv_attention_is_all_you_need, arxiv_layoutlm_v3, blog_rag_vs_finetuning, contract_msa_acme_globex, faq_billing, gutenberg_alice_excerpt, hearing_ai_game_changers_2018, nac_science_committee_minutes_2024, nist_csf_2_intro, readme_vector_lib, support_ticket_001_login_reset, support_ticket_002_bulk_import_stuck, support_ticket_003_webhook_secret, wikipedia_rag, wikipedia_table_of_contents_layout) CRASHED after spending real money, so no total for this run exists. $0.0 is a FLOOR that includes what those documents billed before failing. A run with error rows is not comparable, on cost, to one without: arms differ in crash rate, and a crashier arm summing only its survivors reads as a cheaper arm."
+    ],
+    "warnings": [
+      "cost_warning: error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure.",
+      "single_pass_scoring: trials=1; measured per-doc judge noise floor is \u22480.067, so per-doc deltas below that are not signal"
+    ],
+    "code": {
+      "git_sha": "bc376e18878bef565872738d54df83208f83fa78",
+      "git_sha_short": "bc376e1",
+      "git_dirty": false,
+      "git_source": "git-cli:/app",
+      "git_unavailable_reason": null,
+      "pipeline_version": "indexer-poc@dev",
+      "schema_version": "v1.0.0",
+      "python": "3.12.13"
+    },
+    "arm": {
+      "arm_id": "a10-deepseekv4flash",
+      "arm_source": "config/arms.yaml:/app/config/arms.yaml",
+      "arms_config_path": "/app/config/arms.yaml",
+      "arms_config_status": "loaded",
+      "cost_tier": null,
+      "spec": {
+        "id": "a10-deepseekv4flash",
+        "extract": "openrouter:deepseek/deepseek-v4-flash-0731",
+        "compose": "openrouter:deepseek/deepseek-v4-flash-0731",
+        "mode": "two_pass",
+        "routing": "explicit_models",
+        "deployment_verified_on": "2026-08-07",
+        "deployment_status": "live",
+        "observed_models": {
+          "extract": "deepseek/deepseek-v4-flash-0731",
+          "compose": "deepseek/deepseek-v4-flash-0731"
+        },
+        "ship": true,
+        "notes": "$0.09/$0.18 FLAT with a 1,048,576-token window \u2014 the widest window in this section and no context-tier cliff behind it, which makes it the most predictable cost of the five on long documents. Output is only 2x input (luna's is 6x, kimi's 4.2x), so it is the arm least penalised by a verbose init.md. Pinned to DeepInfra fp4, the cheapest of 24 endpoints AND one of the few serving the full window, so the pin costs no capability here. Quantization is fp4 and that is a real variable: this arm measures deepseek-v4-flash-as-served-by-DeepInfra-at-fp4, not the model's ceiling."
+      },
+      "arm_tier_declared": false,
+      "arm_models_declared": true,
+      "declared_extract": "openrouter:deepseek/deepseek-v4-flash-0731",
+      "declared_compose": "openrouter:deepseek/deepseek-v4-flash-0731",
+      "known_cost_tiers": [
+        "high",
+        "low",
+        "medium",
+        "ultrahigh",
+        "xhigh"
+      ],
+      "cost_tier_resolved": "xhigh",
+      "cost_tier_source": "per-document cost_tier / settings.default_cost_tier",
+      "cost_tier_by_doc": {
+        "adversarial_minimal_globex": "xhigh",
+        "arxiv_attention_is_all_you_need": "xhigh",
+        "arxiv_layoutlm_v3": "xhigh",
+        "blog_rag_vs_finetuning": "xhigh",
+        "contract_msa_acme_globex": "xhigh",
+        "faq_billing": "xhigh",
+        "gutenberg_alice_excerpt": "xhigh",
+        "hearing_ai_game_changers_2018": "xhigh",
+        "nac_science_committee_minutes_2024": "xhigh",
+        "nist_csf_2_intro": "xhigh",
+        "readme_vector_lib": "xhigh",
+        "support_ticket_001_login_reset": "xhigh",
+        "support_ticket_002_bulk_import_stuck": "xhigh",
+        "support_ticket_003_webhook_secret": "xhigh",
+        "wikipedia_rag": "xhigh",
+        "wikipedia_table_of_contents_layout": "xhigh"
+      },
+      "settings_default_cost_tier": "xhigh",
+      "extract_model": "openrouter:deepseek/deepseek-v4-flash-0731",
+      "compose_model": "openrouter:deepseek/deepseek-v4-flash-0731",
+      "model_resolution": "loop._resolve_deployments",
+      "observed_models_used": [],
+      "observed_models_requested": [],
+      "observed_models_billed_on_failed_docs": [],
+      "arm_models_declared_ids": [
+        "openrouter:deepseek/deepseek-v4-flash-0731"
+      ],
+      "arm_models_match_observed": null,
+      "provenance_matches_observed": null
+    },
+    "judge": {
+      "skipped": false,
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-4-5-20250929",
+      "prompt_sha256": {
+        "faithfulness": "9fc4ad8d44e43a0c3baafec050e1bf222d6fa26b413dead68d4f0fe2cee4c318",
+        "coverage": "c30da1920443423a5ed6f1a82dbc4091e5da44a0c196146daddae76c1d79ce7a",
+        "combined": "12d7ddaaf7996758e78b3fd75bb336b91ef2ec10407c705551ecd0afbc5ca053",
+        "_source": "customgpt_indexer.bench.scorers.llm_judge"
+      },
+      "criteria": [
+        "faithfulness",
+        "coverage"
+      ],
+      "rubric_weight_judged": 0.5,
+      "rubric_weight_scored": 1.0,
+      "calibration": {
+        "calibrated": false,
+        "kappa": null,
+        "status": "never_calibrated",
+        "note": "No calibration record exists. kappa is null because it has NEVER been computed \u2014 not because it was omitted. Run `bench calibrate-template` then `bench calibrate --criterion faithfulness --tag <tag>`. Until then the judge scores (50% of rubric weight) are uncalibrated against any human.",
+        "records": [],
+        "criteria_required": [
+          "faithfulness",
+          "coverage"
+        ],
+        "criteria_with_records": [],
+        "criteria_missing": [
+          "faithfulness",
+          "coverage"
+        ],
+        "kappa_gate": 0.6,
+        "searched": [
+          "/app/bench/runs"
+        ]
+      },
+      "health": {
+        "n_judge_responses": 0,
+        "n_faithfulness_responses": 0,
+        "n_faithfulness_schema_complete": 0,
+        "faithfulness_schema_complete_fraction": 0.0,
+        "min_complete_fraction": 0.95,
+        "passed": false,
+        "degraded": [],
+        "n_truncated_sources": 0,
+        "n_severely_truncated_sources": 0,
+        "min_source_fraction_judged": 1.0,
+        "judge_models": []
+      },
+      "health_status": "collected"
+    },
+    "rates": {
+      "status": "loaded",
+      "source": "customgpt_indexer.models.rate_book()",
+      "origin": "src/customgpt_indexer/model_rates.yaml",
+      "path": "src/customgpt_indexer/model_rates.yaml",
+      "verified_on": "2026-08-05",
+      "verified_on_newest": "2026-08-10",
+      "sha256": "c376449eb1d7",
+      "schema_version": 1,
+      "azure_billing_tier": "global",
+      "azure_multiplier": 1.0,
+      "n_models_priced": 28,
+      "models_missing_verified_on": [],
+      "deliberately_unpriced_models": [
+        "azure:gpt-5.4",
+        "gemini:gemini-2.5-flash"
+      ],
+      "n_known_gaps": 12,
+      "note": null
+    },
+    "cost": {
+      "confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "total_cost_usd_lower_bound": 0.0,
+      "warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "incomplete_reasons": [
+        "16 document(s) (adversarial_minimal_globex, arxiv_attention_is_all_you_need, arxiv_layoutlm_v3, blog_rag_vs_finetuning, contract_msa_acme_globex, faq_billing, gutenberg_alice_excerpt, hearing_ai_game_changers_2018, nac_science_committee_minutes_2024, nist_csf_2_intro, readme_vector_lib, support_ticket_001_login_reset, support_ticket_002_bulk_import_stuck, support_ticket_003_webhook_secret, wikipedia_rag, wikipedia_table_of_contents_layout) CRASHED after spending real money, so no total for this run exists. $0.0 is a FLOOR that includes what those documents billed before failing. A run with error rows is not comparable, on cost, to one without: arms differ in crash rate, and a crashier arm summing only its survivors reads as a cheaper arm."
+      ],
+      "note": "Documents were lost mid-run after billing real calls: 16 document(s) (adversarial_minimal_globex, arxiv_attention_is_all_you_need, arxiv_layoutlm_v3, blog_rag_vs_finetuning, contract_msa_acme_globex, faq_billing, gutenberg_alice_excerpt, hearing_ai_game_changers_2018, nac_science_committee_minutes_2024, nist_csf_2_intro, readme_vector_lib, support_ticket_001_login_reset, support_ticket_002_bulk_import_stuck, support_ticket_003_webhook_secret, wikipedia_rag, wikipedia_table_of_contents_layout) CRASHED after spending real money, so no total for this run exists. $0.0 is a FLOOR that includes what those documents billed before failing. A run with error rows is not comparable, on cost, to one without: arms differ in crash rate, and a crashier arm summing only its survivors reads as a cheaper arm. `aggregate.total_cost_usd` is null; `total_cost_usd_lower_bound` is a FLOOR, and a floor may not be quoted as a cost."
+    },
+    "truncation": {
+      "extract_body_budget_tokens": 100000,
+      "extract_body_budget_source": "ast:customgpt_indexer.agent.loop._build_extract_user_prompt.body_budget",
+      "compose_body_budget_tokens": 60000,
+      "compose_body_budget_source": "ast:customgpt_indexer.agent.loop._call_compose.body_budget",
+      "judge_source_budget_tokens": null,
+      "judge_source_budget_source": "derived_per_document_from_judge_context_window",
+      "judge_source_budget_policy": {
+        "judge_max_output_tokens": 4096,
+        "judge_prompt_safety_margin_tokens": 4000,
+        "judge_min_source_budget_tokens": 8000,
+        "default_context_window": 128000,
+        "env_override": "INDEXER_JUDGE_SOURCE_TOKEN_BUDGET",
+        "formula": "context_window - judge_max_output_tokens - tokens(fixed_prompt) - judge_prompt_safety_margin_tokens, floored at judge_min_source_budget_tokens"
+      },
+      "init_md_token_cap": 8192,
+      "tiny_doc_inline_threshold": 500,
+      "max_full_text_bytes": 10000000,
+      "tokenizer": "cl100k_base",
+      "judge_source_budget_observed": null
+    },
+    "corpus": {
+      "dataset_root": "/app/bench/dataset",
+      "dataset_id": "dataset",
+      "manifest_sha256": "c18cd97b64d56aa1937b71046f01c0b7ebbe61ff17b3dfbc67fb8a88713ddb88",
+      "scored_subset_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "n_available": 16,
+      "n_scored": 0,
+      "coverage_fraction": 0.0,
+      "doc_ids_scored": [],
+      "doc_ids_excluded": [],
+      "n_failed": 16,
+      "doc_ids_failed": [
+        "adversarial_minimal_globex",
+        "arxiv_attention_is_all_you_need",
+        "arxiv_layoutlm_v3",
+        "blog_rag_vs_finetuning",
+        "contract_msa_acme_globex",
+        "faq_billing",
+        "gutenberg_alice_excerpt",
+        "hearing_ai_game_changers_2018",
+        "nac_science_committee_minutes_2024",
+        "nist_csf_2_intro",
+        "readme_vector_lib",
+        "support_ticket_001_login_reset",
+        "support_ticket_002_bulk_import_stuck",
+        "support_ticket_003_webhook_secret",
+        "wikipedia_rag",
+        "wikipedia_table_of_contents_layout"
+      ],
+      "docs_failed": {
+        "adversarial_minimal_globex": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "arxiv_attention_is_all_you_need": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "arxiv_layoutlm_v3": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "blog_rag_vs_finetuning": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "contract_msa_acme_globex": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "faq_billing": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "gutenberg_alice_excerpt": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "hearing_ai_game_changers_2018": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "nac_science_committee_minutes_2024": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "nist_csf_2_intro": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "readme_vector_lib": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "support_ticket_001_login_reset": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "support_ticket_002_bulk_import_stuck": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "support_ticket_003_webhook_secret": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "wikipedia_rag": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+        "wikipedia_table_of_contents_layout": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}"
+      },
+      "per_doc_sha256": {
+        "adversarial_minimal_globex": "178fe693483ad28bf6610724712a42771cd832518b5e5f69635b56f53e19f161",
+        "arxiv_attention_is_all_you_need": "8edfc5e45c7377c034f40259e0c87e62cba366f94c8c649bc27f782c5cda0191",
+        "arxiv_layoutlm_v3": "2bf2274cc14bec26defbc902c78a41c7ad89539a4a867138a715f9c159e78804",
+        "blog_rag_vs_finetuning": "b57fb1234bac553092c1a8cd8909772b9e39aa0bfaf678b66fb2f9de1d7f23f9",
+        "contract_msa_acme_globex": "473dd6cb2369d046afee1be6888895e902b1a79b1902da35deb697d891b00821",
+        "faq_billing": "cd1dac8bc14473ce2fb4ec5bdc61d76889a72142defcfbb1ac81742e1b879384",
+        "gutenberg_alice_excerpt": "c5cc5883817b1fb3cca93356e8a9ba75003eacefa58d6695025402f13e5dbf18",
+        "hearing_ai_game_changers_2018": "26de366f233547943a9cfc7c28c1a71c1ff1aef4351bbcf3d2886d8a51af70b2",
+        "nac_science_committee_minutes_2024": "ae37ab0e988c72a2e93c544228d220945f0043e3b1d38b9478a40349d3b5ca73",
+        "nist_csf_2_intro": "63479adec729c042ae736861db304d3bd4e796c0bac3ff6a87990a81f0045334",
+        "readme_vector_lib": "b5d52e649a5ee6dfd3be947a9ceb25516e7503c0d1431646177cdb09e30e059b",
+        "support_ticket_001_login_reset": "4b1e1385c293b4b9e3e3fb8f32fb19f6d5daa37168824b9564363ea3637862ed",
+        "support_ticket_002_bulk_import_stuck": "eae5322e15351f0354cb1f5e7a269d2c356284a0f9bd61b62f4d5044d7115f7e",
+        "support_ticket_003_webhook_secret": "74267ce6b2eb4ac72a82c7b42b86893d8388b3e97504d21878e3b85c5d14d26b",
+        "wikipedia_rag": "ce2623fc93907111efb1d3a9b974f033ec524c063e65764ddae8d55687f108ed",
+        "wikipedia_table_of_contents_layout": "1b16010021f9cee1afaef6664908c223459857be95ba0bf432545b4ffba0505c"
+      }
+    },
+    "execution": {
+      "trials": 1,
+      "concurrency": 4,
+      "started_at": "2026-08-17T15:19:13.438696+00:00",
+      "finished_at": "2026-08-17T15:19:14.194748+00:00",
+      "duration_seconds": 0.76,
+      "argv": [
+        "run",
+        "--tag",
+        "r2_a10-deepseekv4flash",
+        "--arm",
+        "a10-deepseekv4flash",
+        "--trials",
+        "1",
+        "--concurrency",
+        "4"
+      ]
+    }
+  },
+  "aggregate": {
+    "n": 16,
+    "n_ok": 0,
+    "n_error": 16,
+    "mean_score": 0.0,
+    "median_score": 0.0,
+    "p10_score": null,
+    "doc_gate_pass_rate": 0.0,
+    "total_cost_usd": null,
+    "total_cost_usd_lower_bound": 0.0,
+    "total_cost_usd_confidence": "lower_bound",
+    "n_unpriced_calls": 0,
+    "cost_warnings": [
+      "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+    ],
+    "mean_duration_seconds": 0.0
+  },
+  "suite_passed": false,
+  "rows": [
+    {
+      "doc_id": "adversarial_minimal_globex",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "arxiv_attention_is_all_you_need",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "arxiv_layoutlm_v3",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "blog_rag_vs_finetuning",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "contract_msa_acme_globex",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "faq_billing",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "gutenberg_alice_excerpt",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "hearing_ai_game_changers_2018",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "nac_science_committee_minutes_2024",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "nist_csf_2_intro",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "readme_vector_lib",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "support_ticket_001_login_reset",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "support_ticket_002_bulk_import_stuck",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "support_ticket_003_webhook_secret",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "wikipedia_rag",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    },
+    {
+      "doc_id": "wikipedia_table_of_contents_layout",
+      "status": "error",
+      "error": "openrouter:deepseek/deepseek-v4-flash-0731 chat.completions.create failed: NotFoundError: Error code: 404 - {'error': {'message': \"No allowed providers are available for the selected model. Providers serving deepseek/deepseek-v4-flash-20260731: streamlake, decart, digitalocean, deepinfra, open-inference, gmicloud, sail-research, relace, baseten, coreweave, inceptron, morph, fireworks, akashml, novita, together, parasail, atlas-cloud, siliconflow, ambient, baidu, mancer, io-net, venice, phala, deepseek, wafer, cloudflare, but your request's provider.only preference permits only: deepinfra/fp4.\", 'code': 404, 'metadata': {'available_providers': ['streamlake', 'decart', 'digitalocean', 'deepinfra', 'open-inference', 'gmicloud', 'sail-research', 'relace', 'baseten', 'coreweave', 'inceptron', 'morph', 'fireworks', 'akashml', 'novita', 'together', 'parasail', 'atlas-cloud', 'siliconflow', 'ambient', 'baidu', 'mancer', 'io-net', 'venice', 'phala', 'deepseek', 'wafer', 'cloudflare'], 'requested_providers': ['deepinfra/fp4']}}}",
+      "criteria": [],
+      "weighted_total": 0.0,
+      "passed_doc_gate": false,
+      "trial_stats": {},
+      "trials_completed": 0,
+      "trials": 1,
+      "cost_usd": null,
+      "cost_lower_bound_usd": 0.0,
+      "cost_confidence": "lower_bound",
+      "unpriced_calls": 0,
+      "cost_warnings": [
+        "error_row_partial_spend: this document CRASHED after spending at least $0.000000. Its total cost does not exist and is null; the floor is what the ledger proves was billed before the failure."
+      ],
+      "cost_ledger_source": "loop.run_loop partial ledger (attached to the exception)",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "models_used": [],
+      "models_billed": []
+    }
+  ]
+}
