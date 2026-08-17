@@ -1382,7 +1382,13 @@ async def _run_loop(req: GenerateRequest, ledger: list[LedgerEntry]) -> Generate
             v = composed.get(k)
             if v is None:
                 continue
-            if v not in valid_values[k]:
+            # `v not in <set>` raises TypeError when v is unhashable, so a model
+            # answering a SCALAR enum with a list (`document_type: ["report",
+            # "policy"]`) killed the whole document instead of degrading. Same
+            # survivorship bias the nested-enum fix below was written to remove:
+            # the crash drops the row, and dropped rows are excluded from the
+            # mean, so the arm that returned junk scores HIGHER for it.
+            if not isinstance(v, str) or v not in valid_values[k]:
                 coerced.append(f"{k}={v!r}->{default!r}")
                 composed[k] = default
         # Bake-off fix: the loop above only walks SCALAR top-level enums. Nested
