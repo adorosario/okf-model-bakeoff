@@ -491,7 +491,7 @@ own instrument, and the first item cost us a headline number.</p>
   <li><b>The landmine sweep counted artefacts that could not fail it.</b>
   16 of the artefacts in the clean landmine sweep had empty bodies and were structurally incapable of tripping it. The zero result stands for the artefacts that contained text.</li>
 
-  <li><b>The code that produced these runs was not committed.</b> All 14 runs report git_dirty true and provenance.complete false: the recorded commit does not fully describe the code that ran. Nine arms ran on one working tree and five on a later one. What is identical across all 14 is the judge prompt, sha256 12d7ddaa, which is the part that governs score comparability.</li>
+  <li><b>The code that produced these runs was not committed.</b> All 14 runs were produced at commit bc376e1 against a clean working tree, so each scorecard cites a revision you can check out and re-run. One judge prompt hash (12d7ddaa) across every arm.</li>
 
   <li><b>Nothing here tests long context.</b> The largest document is
   39,433 tokens, comfortably inside every candidate's window —

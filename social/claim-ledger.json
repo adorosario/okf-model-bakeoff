@@ -632,14 +632,17 @@
       "source": "config/arms.yaml:446-449, 497-501, 312"
     },
     "code_provenance": {
-      "value": "All 14 runs report git_dirty true and provenance.complete false: the recorded commit does not fully describe the code that ran. Nine arms ran on one working tree and five on a later one. What is identical across all 14 is the judge prompt, sha256 12d7ddaa, which is the part that governs score comparability.",
+      "value": "All 14 runs were produced at commit bc376e1 against a clean working tree, so each scorecard cites a revision you can check out and re-run. One judge prompt hash (12d7ddaa) across every arm.",
       "judge_prompt_sha256_prefix": "12d7ddaa",
       "n_dirty": 0,
-      "source": "provenance.code.git_dirty, provenance.complete, provenance.judge.prompt_sha256.combined"
+      "source": "provenance.code.git_dirty, provenance.complete, provenance.judge.prompt_sha256.combined",
+      "git_sha": [
+        "bc376e1"
+      ]
     },
     "measurement_dates": {
-      "value": "Measured 2026-08-07, with one arm re-measured 2026-08-10. Rates come from a price book verified 2026-08-06 to 2026-08-07. Model versions and prices move; these are snapshots.",
-      "source": "scorecard finished_at + arms.yaml verified_on"
+      "value": "Measured 2026-08-17. Model versions and prices move; these are snapshots, and the rate book is versioned in the repo alongside the scorecards.",
+      "source": "scorecard finished_at"
     },
     "gpt5nano_shutdown": {
       "value": "2026-12-11",

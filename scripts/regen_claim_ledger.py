@@ -269,6 +269,25 @@ def main() -> int:
         raise SystemExit(f"arms do not share one judge prompt: {sorted(p[:8] for p in prompts)}")
     cp["n_dirty"] = sum(1 for sc in scs.values() if sc["provenance"]["code"]["git_dirty"])
     cp["judge_prompt_sha256_prefix"] = next(iter(prompts))[:8]
+    shas = {sc["provenance"]["code"]["git_sha"][:7] for sc in scs.values()}
+    cp["git_sha"] = sorted(shas)
+    cp["value"] = (
+        f"All {len(scs)} runs were produced at commit {', '.join(sorted(shas))} against a "
+        f"{'clean' if cp['n_dirty'] == 0 else 'DIRTY'} working tree, so each scorecard "
+        f"cites a revision you can check out and re-run. One judge prompt hash "
+        f"({cp['judge_prompt_sha256_prefix']}) across every arm."
+    )
+
+    # Dates come from the scorecards, not from a sentence somebody remembered to
+    # update. The page previously read "Measured 2026-08-07" for ten days after
+    # that stopped being true.
+    dates = sorted({sc["finished_at"][:10] for sc in scs.values()})
+    span = dates[0] if len(dates) == 1 else f"{dates[0]} to {dates[-1]}"
+    lim["measurement_dates"]["value"] = (
+        f"Measured {span}. Model versions and prices move; these are snapshots, and the "
+        f"rate book is versioned in the repo alongside the scorecards."
+    )
+    lim["measurement_dates"]["source"] = "scorecard finished_at"
 
     # The retracted noise-floor argument was still live in the ledger prose. The
     # paired interval replaced it; these notes must not resurrect it.
