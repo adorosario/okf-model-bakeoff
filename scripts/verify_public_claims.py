@@ -212,9 +212,19 @@ def main() -> int:
     ]
     eb = f["empty_artifact_tokens_burned"]
     check("empty_burn.n", len(burn), eb["n"])
-    check("empty_burn.min", min(burn), eb["min"])
-    check("empty_burn.max", max(burn), eb["max"])
     check("empty_burn.total_matches_arms", len(burn), sum(a["empty_artifacts"] for a in arms))
+    # An empty `burn` is now the EXPECTED state, not a broken verifier. The guard
+    # added in the loop turns an empty init.md body into an explicit error, so
+    # those rows are `status: error` and never reach this list. Calling min() on
+    # an empty list here crashed the gate the first time the product got fixed —
+    # a verifier that dies when a defect is repaired is itself a defect.
+    if burn:
+        check("empty_burn.min", min(burn), eb["min"])
+        check("empty_burn.max", max(burn), eb["max"])
+    else:
+        check("empty_burn.min_when_none", eb["min"], 0)
+        check("empty_burn.max_when_none", eb["max"], 0)
+        check("empty_arms_zero", sum(1 for a in arms if a["empty_artifacts"]), 0)
 
     # An earlier draft asserted the empty-artefact runs "passed their own suite". They
     # did not, and the ledger cited the very field that contradicted it. Prose claims
@@ -274,12 +284,22 @@ def main() -> int:
           cc["cost_multiple"], 0.05)
 
     cvd = f["cheapest_vs_dearest"]
-    cheap = min(arms, key=lambda a: a["cost_per_doc"])
-    dear = max(arms, key=lambda a: a["cost_per_doc"])
+    # An arm that completed ZERO documents has no measurement: no mean, and a $0
+    # cost that means "it failed before spending", not "it is the cheapest". Rank
+    # it and you crown the arm that did nothing, which is the same survivorship
+    # error the doc gate exists to prevent — and it divides by zero on the way.
+    # Live case: a10-deepseek, HTTP 404 on all 16 documents.
+    measured = [a for a in arms if a["docs_scored"] > 0]
+    check("cheap_dear.excludes_unmeasured",
+          sorted(a["id"] for a in arms if a["docs_scored"] == 0),
+          sorted(cvd.get("excludes_unmeasured", [])))
+    cheap = min(measured, key=lambda a: a["cost_per_doc"])
+    dear = max(measured, key=lambda a: a["cost_per_doc"])
     check("cheap_dear.cost_multiple", round(dear["cost_per_doc"] / cheap["cost_per_doc"], 1),
           cvd["cost_multiple"], 0.05)
     check("cheap_dear.score_delta", round(dear["mean"] - cheap["mean"], 4), cvd["score_delta"], 1e-4)
-    check("cheap_dear.full_range", round(max(a["mean"] for a in arms) - min(a["mean"] for a in arms), 4),
+    check("cheap_dear.full_range",
+          round(max(a["mean"] for a in measured) - min(a["mean"] for a in measured), 4),
           cvd["full_range"], 1e-4)
 
     # Cell attrition, and that it really is concentrated in the failing arms.

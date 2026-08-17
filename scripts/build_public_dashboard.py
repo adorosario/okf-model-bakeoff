@@ -52,6 +52,13 @@ def scatter(arms: list[dict]) -> str:
     is a proven floor and the true point lies to the right."""
     pts = []
     for a in arms:
+        # An arm that completed zero documents has no score and no cost, so it has
+        # no position on a cost-vs-score plane. Plotting it at x=$0 would put the
+        # arm that did nothing at the far-left "cheapest" edge, and log10(0) throws
+        # anyway. It stays in the table below, labelled with why it has no data —
+        # omitted from the chart, not omitted from the page.
+        if a.get("no_data") or a["docs_scored"] == 0 or a["cost_per_doc"] <= 0:
+            continue
         pts.append(
             {
                 "x": x_of(a["cost_per_doc"]),
@@ -108,11 +115,26 @@ def scatter(arms: list[dict]) -> str:
             p.update(ly=p["y"] + 5, lx=p["x"] + gap, flip=False, text=text)
     out: list[str] = []
 
+    # Derived from the ledger, never hardcoded. This string was previously a fixed
+    # sentence quoting one run's figures, so after a re-run it read the OLD numbers
+    # to screen-reader users while the visible chart showed the new ones — a wrong
+    # claim that no amount of looking at the page would reveal. Accessible text is
+    # published text and gets regenerated like everything else.
+    _luna = next((a for a in arms if a["id"] == "a5"), None)
+    _base = next((a for a in arms if a["id"] == "a1"), None)
+    _detail = ""
+    if _luna and _base and _luna["cost_per_doc"]:
+        _mult = _base["cost_per_doc"] / _luna["cost_per_doc"]
+        _detail = (
+            f' gpt-5.6-luna sits at {money(_luna["cost_per_doc"])} and {_luna["mean"]:.4f}, '
+            f'and gpt-5.5 at {money(_base["cost_per_doc"])} and {_base["mean"]:.4f} — a '
+            f'{_base["mean"] - _luna["mean"]:+.4f} difference for {_mult:.1f} times the money.'
+        )
     out.append(
-        '<svg viewBox="0 0 900 500" role="img" aria-label="Scatter plot of rubric score '
-        "against measured cost per document for fourteen models. Cost runs on a logarithmic "
-        "axis from $0.003 to $0.30; score runs from 0.50 to 0.95. gpt-5.6-luna sits at "
-        '$0.0147 and 0.9176, and gpt-5.5 at $0.2100 and 0.9366 — a 0.019 difference for 14 times the money.">'
+        f'<svg viewBox="0 0 900 500" role="img" aria-label="Scatter plot of rubric score '
+        f"against measured cost per document for {len(pts)} models. Cost runs on a logarithmic "
+        f"axis from {money(COST_LO)} to {money(COST_HI)}; score runs from {SCORE_LO:.2f} to "
+        f'{SCORE_HI:.2f}.{esc(_detail)}">'
     )
 
     out.append('<g class="gl">')

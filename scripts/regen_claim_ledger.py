@@ -95,6 +95,27 @@ def main() -> int:
 
     RUNS = args.runs
     led = json.loads(args.ledger.read_text())
+
+    # Snapshot the figures this ledger claimed BEFORE regenerating, so the guard
+    # at the end can tell "superseded number still in a sentence" apart from
+    # "number that was always prose".
+    def _snapshot(node) -> set[str]:
+        out: set[str] = set()
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in {"_corrections", "_meta"}:
+                    continue
+                out |= _snapshot(v)
+        elif isinstance(node, list):
+            for v in node:
+                out |= _snapshot(v)
+        elif isinstance(node, (int, float)) and not isinstance(node, bool):
+            s = f"{node}"
+            if "." in s and len(s.split(".")[1]) >= 3:
+                out.add(s)
+        return out
+
+    old_numbers = _snapshot(led)
     scs: dict[str, dict] = {}
 
     # ---- per-arm ---------------------------------------------------------
@@ -264,7 +285,9 @@ def main() -> int:
     f = led["findings"]
     a1, a5 = by_id["a1"], by_id["a5"]
     f["luna_vs_baseline_gap"]["value"] = round(a1["mean"] - a5["mean"], 4)
+    f["luna_vs_baseline_gap"]["source"] = f"{a1['mean']} - {a5['mean']}"
     f["cost_multiple"]["value"] = round(a1["cost_per_doc"] / a5["cost_per_doc"], 1)
+    f["cost_multiple"]["source"] = f"{a1['cost_per_doc']} / {a5['cost_per_doc']}"
 
     empty_arms = [a for a in led["arms"] if a["empty_artifacts"]]
     f["empty_artifact_arms"]["value"] = len(empty_arms)
@@ -319,6 +342,58 @@ def main() -> int:
     f["paired_test"].update(paired(scs["a1"], scs["a5"]))
     f["paired_test_luna_qwen"].update(paired(scs["a5"], scs["a9"]))
 
+    # Every prose field that restates a figure is rebuilt from the figure. See the
+    # stale-prose guard at the end of main(): these sentences are the reason it
+    # exists. On the first v1->v2 regeneration the guard caught the ENTIRE
+    # narrative still quoting the previous run underneath a correct table.
+    def _ci(d: dict, a: str, b: str) -> str:
+        return (
+            f"{a} minus {b} over the same {d['n']} documents: mean difference "
+            f"{d['mean_diff']:+.4f}, sd {d['sd']}, standard error {d['se']}, "
+            f"95% CI [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}]. The interval "
+            f"{'contains zero, so the two are not separable by this instrument' if d['ci_low'] < 0 < d['ci_high'] else 'excludes zero'}."
+        )
+
+    f["paired_test"]["value"] = _ci(f["paired_test"], "gpt-5.5", "gpt-5.6-luna")
+    f["paired_test_luna_qwen"]["value"] = _ci(
+        f["paired_test_luna_qwen"], "gpt-5.6-luna", "qwen3.7-flash"
+    )
+    f["cost_multiple"]["note"] = f"${a1['cost_per_doc']} / ${a5['cost_per_doc']} per document"
+    # States the methodological point without pinning a figure from a superseded
+    # run, which is what made this note go stale in the first place.
+    f["paired_test"]["note"] = (
+        "This replaces an earlier and WRONG argument that compared a mean gap to the "
+        "per-document judge noise floor. That floor scopes a single document; the gap "
+        "is a mean over the whole corpus. Comparing them is a scope error, so the "
+        "paired interval above is the correct test and the noise floor is not a "
+        "substitute for it."
+    )
+
+    a3, a13 = by_id["a3"], by_id["a13"]
+    ratio = round(a3["tokens_out"] / a5["tokens_out"], 2) if a5["tokens_out"] else None
+    f["reasoning_tokens_break_the_rate_card"]["value"] = (
+        f"gpt-5-nano emitted {a3['tokens_out']:,} output tokens against gpt-5.6-luna's "
+        f"{a5['tokens_out']:,}"
+        + (f" ({ratio}x)" if ratio else "")
+        + f", all billed at the output rate. It scored {a3['mean']} over the "
+        f"{a3['docs_scored']} documents it completed and passed the document gate on "
+        f"{a3['gate_n']} of {CORPUS_N}. A model that lists cheaper per token is not "
+        f"cheaper per document if it decides to spend more of them thinking."
+    )
+
+    # The survivorship headline, stated from whichever arm actually shows it worst.
+    worst = min((a for a in led["arms"] if a["docs_scored"] > 0),
+                key=lambda a: a["gate_n"])
+    f.setdefault("survivorship", {})
+    f["survivorship"]["value"] = (
+        f"{worst['label']} reports a mean of {worst['mean']} - computed over the "
+        f"{worst['docs_scored']} documents it did not fail. It passed the document gate "
+        f"on {worst['gate_n']} of {CORPUS_N}. `mean_score` averages over completed "
+        f"documents only, so an arm that fails more can score higher. Read the gate "
+        f"column, not the mean."
+    )
+    f["survivorship"]["source"] = f"{worst['run']} aggregate.mean_score vs rows[].passed_doc_gate"
+
     cc = f["comparable_cluster"]
     comparable = [a for a in led["arms"] if not a.get("subset")]
     top = max(a["mean"] for a in comparable)
@@ -327,15 +402,90 @@ def main() -> int:
     cc["cost_multiple"] = round(
         max(a["cost_per_doc"] for a in band) / min(a["cost_per_doc"] for a in band), 1
     )
+    # Prose that RESTATES a number has to be regenerated with it. Leaving it alone
+    # is how the page ends up with a table reading "6 arms across 43.9x" directly
+    # above a sentence reading "Eight of the fourteen ... 47.7x". A stale sentence
+    # is a wrong claim, not a cosmetic issue.
+    cc["arms_in_band"] = [a["id"] for a in band]
+    cc["value"] = (
+        f"{cc['n_arms']} of the {len(led['arms'])} arms have comparable means and land "
+        f"within {cc['band']} of the top score. Cost across those {cc['n_arms']} spans "
+        f"{cc['cost_multiple']}x. Arms that did not complete all {CORPUS_N} documents are "
+        f"excluded from the band: a mean computed over the documents an arm survived is "
+        f"not comparable to one computed over all of them."
+    )
+
+    # An arm that completed ZERO documents has no mean and no cost - it has no
+    # measurement at all. Ranking it as "cheapest" because it spent $0 failing is
+    # the same survivorship error this whole exercise exists to expose, and it
+    # divides by zero on the way. a10-deepseek is the live case: its route
+    # returned HTTP 404 on all 16 documents.
+    measured = [a for a in led["arms"] if a["docs_scored"] > 0]
+    for a in led["arms"]:
+        if a["docs_scored"] == 0:
+            a["no_data"] = True
+            a["no_data_reason"] = "every document errored; the arm produced no measurement"
+        else:
+            a.pop("no_data", None)
+            a.pop("no_data_reason", None)
 
     cvd = f["cheapest_vs_dearest"]
-    cheap = min(led["arms"], key=lambda a: a["cost_per_doc"])
-    dear = max(led["arms"], key=lambda a: a["cost_per_doc"])
+    cheap = min(measured, key=lambda a: a["cost_per_doc"])
+    dear = max(measured, key=lambda a: a["cost_per_doc"])
     cvd["cost_multiple"] = round(dear["cost_per_doc"] / cheap["cost_per_doc"], 1)
     cvd["score_delta"] = round(dear["mean"] - cheap["mean"], 4)
     cvd["full_range"] = round(
-        max(a["mean"] for a in led["arms"]) - min(a["mean"] for a in led["arms"]), 4
+        max(a["mean"] for a in measured) - min(a["mean"] for a in measured), 4
     )
+    cvd["excludes_unmeasured"] = [a["id"] for a in led["arms"] if a.get("no_data")]
+
+    # ---- stale-prose guard ------------------------------------------------
+    # Numeric fields regenerate; prose that RESTATES them does not, and a
+    # sentence carrying last run's figure is a false claim sitting under a
+    # correct table. Any figure that WAS a computed value before this run and is
+    # no longer one must not survive anywhere in the prose.
+    #
+    # `_corrections` is exempt: its whole job is to quote retracted numbers.
+    def numbers_in(node) -> set[str]:
+        out: set[str] = set()
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in {"_corrections", "_meta"}:
+                    continue
+                out |= numbers_in(v)
+        elif isinstance(node, list):
+            for v in node:
+                out |= numbers_in(v)
+        elif isinstance(node, (int, float)) and not isinstance(node, bool):
+            s = f"{node}"
+            if "." in s and len(s.split(".")[1]) >= 3:
+                out.add(s)
+        return out
+
+    def prose_in(node, path="") -> list[tuple[str, str]]:
+        out: list[tuple[str, str]] = []
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in {"_corrections", "_meta"}:
+                    continue
+                out += prose_in(v, f"{path}.{k}")
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                out += prose_in(v, f"{path}[{i}]")
+        elif isinstance(node, str):
+            out.append((path, node))
+        return out
+
+    stale = (old_numbers - numbers_in(led)) if old_numbers else set()
+    hits: list[str] = []
+    for path, text in prose_in(led):
+        for s in stale:
+            if s in text:
+                hits.append(f"  {path}: carries superseded figure {s}\n      {text[:150]}")
+    if hits:
+        print("STALE PROSE - refusing to write. These sentences restate figures "
+              "that are no longer computed values:\n" + "\n".join(sorted(set(hits))))
+        raise SystemExit(1)
 
     args.out.write_text(json.dumps(led, indent=2) + "\n")
     print(f"wrote {args.out}")
