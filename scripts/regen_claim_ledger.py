@@ -144,8 +144,15 @@ def main() -> int:
             "cost_total": agg["total_cost_usd"],
             "cost_confidence": agg["total_cost_usd_confidence"],
             "cost_per_doc": round(lb / CORPUS_N, 4),
+            # An empty body is now an ERROR, not an ok row with a zero token count.
+            # The old predicate (init_md_token_count == 0 and status == ok) was
+            # written before the guard and silently reports zero forever, because
+            # error rows carry init_md_token_count = None. Count the guard's own
+            # message instead - that is the thing that actually fired.
             "empty_artifacts": sum(
-                1 for r in rows if r.get("init_md_token_count") == 0 and r.get("status") == "ok"
+                1 for r in rows
+                if r.get("status") != "ok"
+                and "empty artefact" in str(r.get("error") or r.get("error_message") or "").lower()
             ),
         })
         crashed = tout_all - tout_ok
@@ -311,52 +318,51 @@ def main() -> int:
     empty_arms = [a for a in led["arms"] if a["empty_artifacts"]]
     f["empty_artifact_arms"]["value"] = len(empty_arms)
 
-    burn, meta_acc, faith_zero, cov_zero, fmt_zero = [], [], 0, 0, 0
-    suite_flags, schema_vals, cite_vals = set(), set(), set()
+    # The guard fires BEFORE scoring, so an empty body never becomes a scored row.
+    # There are therefore no criteria to report on it - the honest figures are how
+    # many fired, on which arms, and what they cost.
+    burn: list[int] = []
+    per_arm: dict[str, int] = {}
+    docs: set[str] = set()
     for a in empty_arms:
-        sc = scs[a["id"]]
-        suite_flags.add(sc["suite_passed"])
-        for r in sc["rows"]:
-            if r.get("init_md_token_count") == 0 and r.get("status") == "ok":
-                burn.append(r["tokens_out"])
-                crit = {c["name"]: c["score"] for c in r["criteria"]}
-                schema_vals.add(crit.get("schema_validity"))
-                cite_vals.add(crit.get("citation_validity"))
-                meta_acc.append(crit.get("metadata_accuracy"))
-                faith_zero += 1 if crit.get("faithfulness") == 0.0 else 0
-                cov_zero += 1 if crit.get("coverage") == 0.0 else 0
-                fmt_zero += 1 if crit.get("format_compliance") == 0.0 else 0
+        for r in scs[a["id"]]["rows"]:
+            e = str(r.get("error") or r.get("error_message") or "").lower()
+            if r.get("status") != "ok" and "empty artefact" in e:
+                burn.append(r.get("tokens_out") or 0)
+                per_arm[a["label"]] = per_arm.get(a["label"], 0) + 1
+                docs.add(r["doc_id"])
 
     eb = f["empty_artifact_tokens_burned"]
-    if burn:
-        eb["n"], eb["min"], eb["max"] = len(burn), min(burn), max(burn)
-        if len(suite_flags) != 1:
-            raise SystemExit(f"empty-artefact arms disagree on suite_passed: {suite_flags}")
-        f["empty_artifact_suite_passed"]["value"] = next(iter(suite_flags))
+    eb["n"] = len(burn)
+    eb["min"] = min(burn) if burn else 0
+    eb["max"] = max(burn) if burn else 0
+    eb["total"] = sum(burn)
+    eb["source"] = "rows[] where status != ok and the error is the empty-artefact guard"
 
-        es = f["empty_artifact_structure"]
-        es["schema_validity"] = next(iter(schema_vals)) if len(schema_vals) == 1 else sorted(schema_vals)
-        es["citation_validity"] = next(iter(cite_vals)) if len(cite_vals) == 1 else sorted(cite_vals)
-        es["metadata_accuracy_max"] = max(meta_acc)
-        es["metadata_accuracy_min"] = min(meta_acc)
-        # Stated as a measured distribution, not a single flattering figure.
+    es = f["empty_artifact_structure"]
+    for k in ("schema_validity", "citation_validity", "metadata_accuracy_max", "metadata_accuracy_min"):
+        es.pop(k, None)
+    if burn:
+        breakdown = ", ".join(f"{k} {v}" for k, v in sorted(per_arm.items(), key=lambda kv: -kv[1]))
+        es["by_arm"] = per_arm
         es["value"] = (
-            f"The empty artefacts are not zero-byte files. They carry valid YAML frontmatter "
-            f"and score {es['schema_validity']} on schema_validity and {es['citation_validity']} "
-            f"on citation_validity, with metadata_accuracy ranging {min(meta_acc)} to {max(meta_acc)} "
-            f"across the {len(burn)} of them. format_compliance is 0.0 on {fmt_zero} of {len(burn)} "
-            f"and coverage on {cov_zero} of {len(burn)}; faithfulness is 0.0 on {faith_zero} of "
-            f"{len(burn)}. The body is empty; the envelope is not. That is precisely why a "
-            f"downstream indexer accepts them."
+            f"{len(burn)} generations returned a well-formed envelope with an EMPTY body "
+            f"({breakdown}), across {len(docs)} distinct documents. They are not zero-byte "
+            f"files - the frontmatter parses, which is exactly why a downstream indexer would "
+            f"accept them. Between them they burned {sum(burn):,} output tokens "
+            f"({min(burn):,} to {max(burn):,} each) producing nothing. In the previous run "
+            f"these were scored as SUCCESSFUL documents; a guard now rejects an empty body "
+            f"before it can be scored, which is why they appear here as errors and why the "
+            f"affected arms report a lower completed-document count rather than a quietly "
+            f"lower score."
         )
-        es["source"] = "rows[] where init_md_token_count==0 and status==ok, criteria[].score"
+        es["source"] = "guard message on rows[].error; tokens from rows[].tokens_out"
+        f["empty_artifact_suite_passed"]["value"] = all(
+            scs[a["id"]]["suite_passed"] is False for a in empty_arms
+        )
     else:
-        # The empty-artefact guard landed in e557a79. If it works, there is nothing to report.
-        eb["n"] = eb["min"] = eb["max"] = 0
-        f["empty_artifact_structure"]["value"] = (
-            "No empty artefacts were produced in this run. The guard added in e557a79 "
-            "converts an empty body into an explicit error rather than an ok row."
-        )
+        es["value"] = "No generation returned an empty body in this run."
+        f["empty_artifact_suite_passed"]["value"] = None
 
     f["paired_test"].update(paired(scs["a1"], scs["a5"]))
     f["paired_test_luna_qwen"].update(paired(scs["a5"], scs["a9"]))

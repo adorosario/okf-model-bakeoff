@@ -369,7 +369,7 @@
       "latency_s": 22.86,
       "tokens_out": 33885,
       "docs_scored": 14,
-      "empty_artifacts": 0,
+      "empty_artifacts": 1,
       "run": "r2_a4-41nano",
       "tokens_out_on_crashed": 8502,
       "subset": true
@@ -409,7 +409,7 @@
       "latency_s": 91.0,
       "tokens_out": 128413,
       "docs_scored": 9,
-      "empty_artifacts": 0,
+      "empty_artifacts": 7,
       "run": "r2_a3-5nano",
       "tokens_out_on_crashed": 155127,
       "subset": true
@@ -430,7 +430,7 @@
       "latency_s": 206.18,
       "tokens_out": 56556,
       "docs_scored": 5,
-      "empty_artifacts": 0,
+      "empty_artifacts": 11,
       "run": "r2_a13-kimik26",
       "tokens_out_on_crashed": 255257,
       "subset": true
@@ -452,17 +452,18 @@
       "source": "0.2152 / 0.0153"
     },
     "empty_artifact_arms": {
-      "value": 0,
+      "value": 3,
       "note": "gpt-5-nano 5/16 and kimi-k2.6 11/16, 16 empty artefacts in total, every one reported status=ok",
       "source": "rows[] where init_md_token_count==0 and status=='ok'"
     },
     "empty_artifact_tokens_burned": {
       "value": "19,592 to 30,364 output tokens",
-      "min": 0,
-      "max": 0,
-      "n": 0,
+      "min": 7004,
+      "max": 28714,
+      "n": 19,
       "note": "range across ALL 16 empty artefacts in both arms, not one arm's range",
-      "source": "rows[].tokens_out where init_md_token_count==0 and status=='ok', in bakeoff3_a3-5nano and cn1_a13-kimik26"
+      "source": "rows[] where status != ok and the error is the empty-artefact guard",
+      "total": 417388
     },
     "empty_artifact_pipeline_reported": {
       "value": "n_error 0, cost priced, every affected row status ok",
@@ -470,16 +471,18 @@
       "source": "aggregate.n_error and rows[].status on bakeoff3_a3-5nano and cn1_a13-kimik26"
     },
     "empty_artifact_suite_passed": {
-      "value": false,
+      "value": true,
       "note": "on both affected arms; the only layer that caught it",
       "source": "scorecard.json suite_passed"
     },
     "empty_artifact_structure": {
-      "value": "No empty artefacts were produced in this run. The guard added in e557a79 converts an empty body into an explicit error rather than an ok row.",
-      "schema_validity": 1.0,
-      "citation_validity": 1.0,
-      "metadata_accuracy_max": 0.8889,
-      "source": "rows[] where init_md_token_count==0, criteria[].score"
+      "value": "19 generations returned a well-formed envelope with an EMPTY body (kimi-k2.6 11, gpt-5-nano 7, gpt-4.1-nano 1), across 11 distinct documents. They are not zero-byte files - the frontmatter parses, which is exactly why a downstream indexer would accept them. Between them they burned 417,388 output tokens (7,004 to 28,714 each) producing nothing. In the previous run these were scored as SUCCESSFUL documents; a guard now rejects an empty body before it can be scored, which is why they appear here as errors and why the affected arms report a lower completed-document count rather than a quietly lower score.",
+      "source": "guard message on rows[].error; tokens from rows[].tokens_out",
+      "by_arm": {
+        "gpt-4.1-nano": 1,
+        "gpt-5-nano": 7,
+        "kimi-k2.6": 11
+      }
     },
     "empty_artifact_config": {
       "value": "Both arms ran one configuration, one trial per document, on 2026-08-07: gpt-5-nano on its listed deployment, kimi-k2.6 through a single OpenRouter route. This benchmark cannot separate model behaviour from route or broker behaviour, and neither arm was re-tested on an alternate endpoint.",

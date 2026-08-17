@@ -111,7 +111,9 @@ def main() -> int:
         spend += lb
 
         empty = sum(
-            1 for r in rows if r.get("init_md_token_count") == 0 and r.get("status") == "ok"
+            1 for r in rows
+            if r.get("status") != "ok"
+            and "empty artefact" in str(r.get("error") or r.get("error_message") or "").lower()
         )
         check(f"{p}.empty_artifacts", empty, arm["empty_artifacts"])
         check(f"{p}.subset_flag", agg["n_ok"] < CORPUS_N, bool(arm.get("subset", False)))
@@ -199,46 +201,38 @@ def main() -> int:
     check("cost_multiple", round(a1["cost_per_doc"] / a5["cost_per_doc"], 1), f["cost_multiple"]["value"], 0.05)
     check("empty_arms", sum(1 for a in arms if a["empty_artifacts"] > 0), f["empty_artifact_arms"]["value"])
 
-    # The token burn quoted on the page must span EVERY empty artefact, not one arm's
-    # range. Quoting a single arm's min/max while the sentence says "each empty file"
-    # understates the spread, which is exactly the kind of small overclaim the page
-    # spends a whole section telling readers not to accept.
-    burn = [
-        r["tokens_out"]
-        for a in arms
-        if a["empty_artifacts"]
-        for r in json.loads((REPO / "bench/runs" / a["run"] / "scorecard.json").read_text())["rows"]
-        if r.get("init_md_token_count") == 0 and r.get("status") == "ok"
-    ]
+    # An empty body is an ERROR now, not an ok row with zero tokens. The guard runs
+    # BEFORE scoring, so error rows carry init_md_token_count = None and the old
+    # `== 0 and status == ok` predicate matches nothing and reports zero forever —
+    # a check that silently passes because it can no longer see its own subject.
+    def _empty_rows(tag: str) -> list[dict]:
+        sc = json.loads((REPO / "bench" / "runs" / tag / "scorecard.json").read_text())
+        return [
+            r for r in sc["rows"]
+            if r.get("status") != "ok"
+            and "empty artefact" in str(r.get("error") or r.get("error_message") or "").lower()
+        ]
+
+    burn = [r.get("tokens_out") or 0 for a in arms for r in _empty_rows(a["run"])]
     eb = f["empty_artifact_tokens_burned"]
     check("empty_burn.n", len(burn), eb["n"])
     check("empty_burn.total_matches_arms", len(burn), sum(a["empty_artifacts"] for a in arms))
-    # An empty `burn` is now the EXPECTED state, not a broken verifier. The guard
-    # added in the loop turns an empty init.md body into an explicit error, so
-    # those rows are `status: error` and never reach this list. Calling min() on
-    # an empty list here crashed the gate the first time the product got fixed —
-    # a verifier that dies when a defect is repaired is itself a defect.
-    if burn:
-        check("empty_burn.min", min(burn), eb["min"])
-        check("empty_burn.max", max(burn), eb["max"])
-    else:
-        check("empty_burn.min_when_none", eb["min"], 0)
-        check("empty_burn.max_when_none", eb["max"], 0)
-        check("empty_arms_zero", sum(1 for a in arms if a["empty_artifacts"]), 0)
+    check("empty_burn.min", min(burn) if burn else 0, eb["min"])
+    check("empty_burn.max", max(burn) if burn else 0, eb["max"])
+    check("empty_burn.total", sum(burn), eb.get("total", sum(burn)))
 
-    # An earlier draft asserted the empty-artefact runs "passed their own suite". They
-    # did not, and the ledger cited the very field that contradicted it. Prose claims
-    # about tooling now get checked like numbers do.
+    # Independent corroboration, deliberately NOT the same predicate: if the guard
+    # fired on an arm then that arm must ALSO show a failed suite and a non-zero
+    # error count. Those come from different fields written by different code, so a
+    # mistake in the predicate above cannot satisfy both.
     for a in (x for x in arms if x["empty_artifacts"]):
-        sc = json.loads((REPO / "bench/runs" / a["run"] / "scorecard.json").read_text())
-        check(f"{a['run']}.suite_passed", sc["suite_passed"], f["empty_artifact_suite_passed"]["value"])
-        check(f"{a['run']}.n_error", sc["aggregate"]["n_error"], 0)
-        empties = [r for r in sc["rows"] if r.get("init_md_token_count") == 0 and r.get("status") == "ok"]
-        for r in empties:
-            crit = {c["name"]: c["score"] for c in r["criteria"]}
-            check(f"{a['run']}.{r['doc_id']}.schema_validity", crit.get("schema_validity"),
-                  f["empty_artifact_structure"]["schema_validity"])
-            check(f"{a['run']}.{r['doc_id']}.landmines_clean", crit.get("anti_hallucination"), 1.0)
+        sc = json.loads((REPO / "bench" / "runs" / a["run"] / "scorecard.json").read_text())
+        check(f"{a['run']}.suite_passed_is_false", sc["suite_passed"], False)
+        check(f"{a['run']}.n_error_positive", sc["aggregate"]["n_error"] > 0, True)
+        check(f"{a['run']}.n_error_covers_empties",
+              sc["aggregate"]["n_error"] >= a["empty_artifacts"], True)
+        check(f"{a['run']}.docs_scored_excludes_empties",
+              sc["aggregate"]["n_ok"] <= CORPUS_N - a["empty_artifacts"], True)
 
     # The paired interval that replaced the noise-floor argument.
     pt = f["paired_test"]

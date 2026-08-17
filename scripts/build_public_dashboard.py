@@ -70,6 +70,16 @@ def scatter(arms: list[dict]) -> str:
             }
         )
 
+    # The chart annotation quotes the headline cost multiple, so it is computed, not
+    # typed. It read a hardcoded "14x" through a re-run that moved the real ratio.
+    _l = next((a for a in arms if a["id"] == "a5"), None)
+    _b = next((a for a in arms if a["id"] == "a1"), None)
+    _star_mult = (
+        f"{_b['cost_per_doc'] / _l['cost_per_doc']:.0f}x"
+        if _l and _b and _l.get("cost_per_doc")
+        else ""
+    )
+
     # Label placement. Every label sits beside its marker; where that would overlap a
     # label already placed, walk outwards through alternating offsets until it does not.
     # Boxes are approximate (11.5px sans averages ~6.3px per glyph) but the corpus of
@@ -92,7 +102,7 @@ def scatter(arms: list[dict]) -> str:
 
     OFFSETS = (5, -9, 18, -22, 31, -35, 44, -48, 57, -61, 70, -74)
     for p in sorted(pts, key=lambda z: (crowding(z), z["x"])):
-        text = p["a"]["label"] + ("  ← 14× cheaper, tied" if p["star"] else "")
+        text = p["a"]["label"] + (f"  <-- {_star_mult} cheaper, tied" if p["star"] else "")
         w = len(text) * CHAR_W
         gap = 46 if p["floor"] else 14
         # Right of the marker reads better; fall back to the left, then to whichever
@@ -229,6 +239,9 @@ def render(led: dict) -> str:
     a8 = next(a for a in arms if a["id"] == "a8")
     a9 = next(a for a in arms if a["id"] == "a9")
     total_empty = sum(a["empty_artifacts"] for a in arms)
+    # Counted, never typed. The page said "Two arms" while its own table daggered six,
+    # because the sentence was written when two was true and never recomputed.
+    n_subset = sum(1 for a in arms if a.get("subset") or a["docs_scored"] < m["n_documents"]["value"])
 
     return f"""<!doctype html>
 <html lang="en">
@@ -398,9 +411,8 @@ def render(led: dict) -> str:
   generate one with, what that costs, and how it fails, and did not find one — if you know of one I
   would genuinely like to read it. So this is the measurement I ran instead, including the part where
   the benchmark turns on itself.</p>
-  <p class="dateline">Measured 2026-08-07, one arm re-measured 2026-08-10. Prices from a rate book
-  verified 2026-08-06 to 2026-08-07. Model versions and prices move — everything here is a snapshot,
-  not a standing claim.</p>
+  <p class="dateline">{esc(lim['measurement_dates']['value'])} Everything here is a snapshot, not a
+  standing claim.</p>
 </header>
 
 <ul class="timeline">
@@ -463,13 +475,14 @@ here.</p>
   <div class="kpi"><div class="lab">Fastest</div><div class="val">{a8['latency_s']:.1f}<span style="font-size:15px">s</span></div>
     <div class="cap">per document — the slowest arm takes {max(a['latency_s'] for a in arms) / a8['latency_s']:.0f}× longer</div></div>
   <div class="kpi"><div class="lab">Empty artefacts</div><div class="val" style="color:var(--err)">{total_empty}</div>
-    <div class="cap">files produced with zero content while the pipeline reported success</div></div>
+    <div class="cap">generations that returned a valid envelope with nothing in the body — now rejected
+    before scoring, and scored as successes in the previous run</div></div>
 </div>
 
 <h2>Quality against cost</h2>
 <p class="note">Cost is a log scale — the spread is two orders of magnitude. Up and to the left is
 better. Models that failed to produce a usable page on every document are drawn hollow and faint: they
-are not viable at any price. Two arms crashed on documents the others completed, so their cost is a
+are not viable at any price. {n_subset} arms crashed on documents the others completed, so their cost is a
 <b>proven floor, not a total</b> — those carry a right-pointing whisker, and their true position lies
 somewhere to the right of the marker.</p>
 
@@ -573,26 +586,18 @@ answers is not an endpoint that works</b>.</p>
 the artefact and not just the exit code.</p>
 
 <div class="verdict" style="border-left-color:var(--err)">
-  <h3>{total_empty} artefacts came back with an empty body — and every single row said <code>ok</code>.</h3>
-  <p><code>{esc(a13['label'])}</code> produced <b>{a13['empty_artifacts']} of 16</b>.
-  <code>{esc(a3['label'])}</code> — from a major lab, not an exotic endpoint — produced
-  <b>{a3['empty_artifacts']} of 16</b>. These are not zero-byte files, which is what makes them
-  dangerous: they carry valid YAML frontmatter and score <b>1.0 on schema validity</b>, 1.0 on citation
-  validity and up to {lim_struct['metadata_accuracy_max']:.2f} on metadata accuracy, with
-  <code>init_md_token_count: 0</code> and nothing whatsoever in the body. A downstream indexer accepts
-  them precisely because the envelope is well-formed.</p>
-  <p>Each burned {esc(f['empty_artifact_tokens_burned']['value'])} of output. So the failure is not
-  merely silent, it is <b>expensive and silent</b>: real money spent, an empty-bodied artefact indexed,
-  and no error, no warning and no non-zero exit to say so. The only trace is a token count of zero on a
-  field nothing was checking.</p>
-  <p><b>One layer did catch it, and it is worth being precise about which.</b> The row status lied and
-  the error count lied, but the aggregate document gate held —
-  <code>suite_passed: false</code> on both arms — and only because this benchmark happens to score the
-  artefact itself. A pipeline checking exit codes and token counts would have shipped all
-  {total_empty}. The fix belongs in every generator of this kind: assert the artefact is non-empty
-  before recording the step as successful, in the worker <b>and</b> in the benchmark, because a
-  benchmark-only fix leaves the product broken.</p>
-  <p class="scope">{esc(f['empty_artifact_config']['value'])}</p>
+  <h3>An artefact can be valid, billed, indexed — and empty.</h3>
+  <p>{esc(lim_struct['value'])}</p>
+  <p><b>The previous version of this benchmark scored every one of them as a successful
+  document.</b> The row said <code>ok</code>, the error count said zero, and the only trace was a
+  token count of zero on a field nothing was checking. A pipeline watching exit codes would have
+  indexed all {total_empty} and billed for them.</p>
+  <p>The fix is a guard that rejects an empty body <em>before</em> it can be scored, and it belongs in
+  the worker as well as the benchmark — a benchmark-only fix leaves the product broken. That is why
+  these appear here as errors rather than as quietly low scores, and why the affected arms report
+  fewer completed documents instead of a slightly worse mean. <b>Read the gate column, not the
+  mean:</b> an arm that fails a document is not scored on it, so failing more can look like scoring
+  higher.</p>
 </div>
 
 <h2 id="limits">What this does not tell you</h2>
@@ -666,7 +671,7 @@ own instrument, and the first item cost us a headline number.</p>
   {m['corpus_source_tokens_median']['value']:,.0f}. Materially smaller than the enterprise documents this
   pattern gets pointed at in practice, and results do not generalise on size without re-measurement.</li>
 
-  <li><b>Two arms scored a self-selected subset.</b> They crashed on documents the others completed, so
+  <li><b>{n_subset} arms scored a self-selected subset.</b> They crashed on documents the others completed, so
   their means describe an easier corpus and their costs are floors. Marked † and ≥ in the table.</li>
 </ul>
 </div>
