@@ -551,6 +551,21 @@
       "value": "qwen/qwen3.5-flash-02-23 answers JSON mode with the bare float -1.0000000000000002e+308 instead of an object, 5 of 5 attempts, two system prompts, two user messages, finish_reason 'stop', billed in full.",
       "source": "config/README.md:229"
     },
+    "paired_test_three_trials": {
+      "n": 16,
+      "mean_diff": 0.0213,
+      "sd": 0.057,
+      "se": 0.0143,
+      "ci_low": -0.0091,
+      "ci_high": 0.0517,
+      "trials": 3,
+      "a1_mean": 0.9147,
+      "a5_mean": 0.8934,
+      "a1_delta_vs_single_trial": 0.0074,
+      "a5_delta_vs_single_trial": 0.0019,
+      "value": "Re-measured at three trials per document instead of one, the same comparison gives +0.0213 with a 95% CI of [-0.0091, +0.0517]. It still spans zero. This is a separate experiment and is never mixed into the leaderboard: an arm averaged over three draws is not comparable to one measured on a single draw.",
+      "source": "bench/runs/r2t3_*/scorecard.json rows[].weighted_total"
+    },
     "survivorship": {
       "value": "kimi-k2.6 reports a mean of 0.9023 - computed over the 5 documents it did not fail. It passed the document gate on 4 of 16. `mean_score` averages over completed documents only, so an arm that fails more can score higher. Read the gate column, not the mean.",
       "source": "r2_a13-kimik26 aggregate.mean_score vs rows[].passed_doc_gate"

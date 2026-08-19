@@ -72,7 +72,6 @@ The 14 arms span four providers. You only need keys for the arms you intend to r
 | `bench/dataset/` | the 16 documents: `payload.json` (input) + `gold.yaml` (hand-authored ground truth) |
 | `bench/runs/r2_*/scorecard.json` | the 14 arms, one trial per document — the leaderboard |
 | `bench/runs/r2t3_*/scorecard.json` | a1 and a5 at three trials — a separate experiment |
-| `bench/runs/r1_*` | an earlier sweep, **void from a10 onward**: a DNS outage produced name-resolution errors mid-run. Kept because deleting failed runs is how a benchmark starts lying |
 | `config/arms.yaml` | every arm names its models explicitly; the CLI refuses to start a run it cannot prove will use them |
 | `social/claim-ledger.json` | every figure cleared for publication. Nothing goes on the page that is not in here |
 | `site/index.html` | the generated results page |
@@ -85,8 +84,9 @@ These are on the results page too, and they are the reason to read it scepticall
 - **The judge has never been calibrated against a human.** It carries 50% of the rubric
   weight, no kappa has ever been computed, and by this project's own gate that makes the
   judged criteria not citable. This is the largest open item in the whole exercise.
-- **One trial per document** on the leaderboard. Re-running the same arm moves it by
-  more than the gap between the top two.
+- **One trial per document** on the leaderboard. Measured at three trials instead of one,
+  gpt-5.5 moves 0.0074 - more than half the 0.0120 gap separating it from the arm costing
+  14.1x less.
 - **On 4 of the 16 documents the compose model is bypassed** by a tiny-document
   optimisation, and those documents still count in every mean, gate and cost figure.
 - **`judge_degraded` fires on a1 and a5** — the two arms the headline compares — meaning

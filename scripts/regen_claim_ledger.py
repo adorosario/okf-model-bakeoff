@@ -399,6 +399,36 @@ def main() -> int:
     f["paired_test"].update(paired(scs["a1"], scs["a5"]))
     f["paired_test_luna_qwen"].update(paired(scs["a5"], scs["a9"]))
 
+    # The three-trial experiment is a SEPARATE measurement and never enters the
+    # leaderboard, but it is the test that decides whether the headline gap is a
+    # single draw. Committed scorecards, so it belongs in the ledger.
+    t3 = {}
+    for aid, tag in (("a1", "r2t3_a1-shipped-xhigh"), ("a5", "r2t3_a5-luna")):
+        p = RUNS / tag / "scorecard.json"
+        if p.exists():
+            t3[aid] = json.loads(p.read_text())
+    if len(t3) == 2:
+        tp = paired(t3["a1"], t3["a5"])
+        f["paired_test_three_trials"] = {
+            **tp,
+            "trials": 3,
+            "a1_mean": t3["a1"]["aggregate"]["mean_score"],
+            "a5_mean": t3["a5"]["aggregate"]["mean_score"],
+            "a1_delta_vs_single_trial": round(
+                abs(t3["a1"]["aggregate"]["mean_score"] - by_id["a1"]["mean"]), 4),
+            "a5_delta_vs_single_trial": round(
+                abs(t3["a5"]["aggregate"]["mean_score"] - by_id["a5"]["mean"]), 4),
+            "value": (
+                f"Re-measured at three trials per document instead of one, the same "
+                f"comparison gives {tp['mean_diff']:+.4f} with a 95% CI of "
+                f"[{tp['ci_low']:+.4f}, {tp['ci_high']:+.4f}]. It still spans zero. "
+                f"This is a separate experiment and is never mixed into the leaderboard: "
+                f"an arm averaged over three draws is not comparable to one measured on a "
+                f"single draw."
+            ),
+            "source": "bench/runs/r2t3_*/scorecard.json rows[].weighted_total",
+        }
+
     # Every prose field that restates a figure is rebuilt from the figure. See the
     # stale-prose guard at the end of main(): these sentences are the reason it
     # exists. On the first v1->v2 regeneration the guard caught the ENTIRE
